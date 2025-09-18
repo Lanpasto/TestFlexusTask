@@ -82,10 +82,19 @@ namespace Cannon
         {
             if (projectilePrefab == null || firePoint == null) return;
 
-            GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
-            var projectileScript = proj.GetComponent<Projectile>();
-            if (projectileScript != null)
-                projectileScript.SetDirection(GetShootDirection());
+            // ПОКРАЩЕНО: Використовуємо новий метод пулу
+            if (ProjectilePool.Instance != null)
+            {
+                ProjectilePool.Instance.CreateProjectile(firePoint.position, GetShootDirection());
+            }
+            else
+            {
+                // Fallback
+                GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+                var projectileScript = proj.GetComponent<Projectile>();
+                if (projectileScript != null)
+                    projectileScript.SetDirection(GetShootDirection());
+            }
         }
 
         void ShowTrajectory()
