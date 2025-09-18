@@ -1237,7 +1237,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   duration: 0.2
-  magnitude: 0.01
+  magnitude: 0.26
 --- !u!1 &1521848470
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,6 +4,12 @@ namespace Bullet.Decal
 {
     public class ProjectileDecalHandler : MonoBehaviour
     {
+        private static readonly int MainTex = Shader.PropertyToID("_MainTex");
+        private static readonly int Color1 = Shader.PropertyToID("_Color");
+        private static readonly int Alpha = Shader.PropertyToID("_Alpha");
+        private static readonly int BackgroundTex = Shader.PropertyToID("_BackgroundTex");
+        private static readonly int DecalTex = Shader.PropertyToID("_DecalTex");
+
         [Header("Decal Settings")] [SerializeField]
         private Camera decalCamera;
 
@@ -74,8 +80,8 @@ namespace Bullet.Decal
             GL.Clear(true, true, Color.clear);
             RenderTexture.active = null;
 
-            decalBlendMaterial.SetTexture("_BackgroundTex", backgroundRT);
-            decalBlendMaterial.SetTexture("_DecalTex", bulletHoleTexture);
+            decalBlendMaterial.SetTexture(BackgroundTex, backgroundRT);
+            decalBlendMaterial.SetTexture(DecalTex, bulletHoleTexture);
             Graphics.Blit(backgroundRT, finalRT, decalBlendMaterial);
         }
 
@@ -90,10 +96,13 @@ namespace Bullet.Decal
             decalQuad.transform.rotation = Quaternion.LookRotation(-normal);
             decalQuad.transform.localScale = Vector3.one * decalSize;
 
+            RenderTexture decalRT = new RenderTexture(finalRT.width, finalRT.height, finalRT.depth);
+            Graphics.Blit(finalRT, decalRT); 
+
             Material decalMat = new Material(Shader.Find("Custom/SimpleDecal"));
-            decalMat.SetTexture("_MainTex", finalRT);
-            decalMat.SetColor("_Color", new Color(0, 0, 0, 1));
-            decalMat.SetFloat("_Alpha", 0.8f);
+            decalMat.SetTexture(MainTex, decalRT);
+            decalMat.SetColor(Color1, new Color(0, 0, 0, 1));
+            decalMat.SetFloat(Alpha, 0.8f);
 
             Renderer renderer = decalQuad.GetComponent<Renderer>();
             renderer.material = decalMat;
@@ -103,6 +112,9 @@ namespace Bullet.Decal
 
             DecalLifetime lifetime = decalQuad.AddComponent<DecalLifetime>();
             lifetime.lifetime = 30f;
+
+            decalCamera.targetTexture = null;
         }
+
     }
 }
