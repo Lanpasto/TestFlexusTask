@@ -6,15 +6,16 @@ namespace Cannon
     public class CannonForceKeyboardUI : MonoBehaviour
     {
         [Header("UI")]
-        public TMP_Text forceText;
+        [SerializeField]private TMP_Text forceText;
 
         [Header("Cannon Reference")]
-        public CannonSetup cannonSetup;
+        [SerializeField]private CannonSetup cannonSetup;
 
         [Header("Settings")]
-        public float changeStepPercent = 50f; 
-        public float maxForceValue = 20f;     
-        public float minForceValue = 0f;      
+        [SerializeField]private float changeStepPercent = 50f; 
+        
+        private float maxForceValue = 20f;     
+        private float minForceValue = 0f;      
 
         void Update()
         {

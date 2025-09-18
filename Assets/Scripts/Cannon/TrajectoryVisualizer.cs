@@ -6,38 +6,36 @@ namespace Cannon
     public class TrajectoryVisualizer
     {
         [Header("Settings")]
-        public bool showTrajectory = true;
-        public int trajectoryPoints = 30;
-        public float trajectoryTimeStep = 0.1f;
-        public LayerMask obstacleLayerMask = -1;
-        public LayerMask ignoreLayerMask = 0; // ДОДАНО: ігноруємо певні шари (наприклад, снаряди)
-        public Material trajectoryMaterial;
+        [SerializeField]private bool showTrajectory = true;
+        [SerializeField]private int trajectoryPoints = 30;
+        [SerializeField]private float trajectoryTimeStep = 0.1f;
+        [SerializeField]private LayerMask obstacleLayerMask = -1;
+        [SerializeField]private Material trajectoryMaterial;
         
         [Header("Ricochet")]
         public bool enableRicochet = true;
         public float ricochetDamping = 0.7f;
         
-        private LineRenderer _line;  // ВИПРАВЛЕНО: замінив * на _
-        private Material _matInstance;  // ВИПРАВЛЕНО: замінив * на _
-        private Vector3[] _currentPoints;  // ВИПРАВЛЕНО: замінив * на _
+        public LayerMask ignoreLayerMask = 0; 
+        
+        private LineRenderer _line; 
+        private Material _matInstance;  
+        private Vector3[] _currentPoints;  
 
         public void Initialize(GameObject parent)
         {
-            // Правильно перевіряємо і додаємо LineRenderer
             _line = parent.GetComponent<LineRenderer>();
             if (_line == null)
             {
                 _line = parent.AddComponent<LineRenderer>();
             }
             
-            // Налаштовуємо LineRenderer
             _line.startWidth = 0.15f;
             _line.endWidth = 0.15f;
             _line.useWorldSpace = true;
             _line.enabled = false;
             _line.positionCount = 0;
             
-            // Встановлюємо матеріал
             if (trajectoryMaterial != null)
             {
                 _matInstance = new Material(trajectoryMaterial);
@@ -55,7 +53,6 @@ namespace Cannon
 
             var points = CalculateTrajectory(startPos, startVel);
             
-            // Оптимізація: оновлюємо тільки якщо траєкторія змінилась
             if (!PointsEqual(_currentPoints, points))
             {
                 _currentPoints = points;
@@ -76,7 +73,6 @@ namespace Cannon
             var points = new System.Collections.Generic.List<Vector3>();
             bool hasRicocheted = false;
             
-            // Створюємо маску що виключає ігноровані шари
             LayerMask finalMask = obstacleLayerMask & ~ignoreLayerMask;
             
             for (int i = 0; i < trajectoryPoints; i++)
@@ -90,7 +86,6 @@ namespace Cannon
                 {
                     points.Add(hit.point);
                     
-                    // Один рикошет, потім вибух
                     if (enableRicochet && !hasRicocheted && vel.magnitude > 2f)
                     {
                         vel = Vector3.Reflect(vel, hit.normal) * ricochetDamping;
@@ -99,7 +94,6 @@ namespace Cannon
                         continue;
                     }
                     
-                    // Вибух після першого удару або рикошету
                     break;
                 }
                 

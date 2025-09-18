@@ -15,7 +15,7 @@ Shader "Custom/AnimatedTrajectoryLine"
         Tags { "RenderType"="Transparent" "Queue"="Overlay+1" }
         LOD 100
         
-        Blend SrcAlpha One // Additive blending для свічення
+        Blend SrcAlpha One 
         ZWrite Off
         Cull Off
         
@@ -57,20 +57,11 @@ Shader "Custom/AnimatedTrajectoryLine"
             
             fixed4 frag (v2f i) : SV_Target
             {
-                // Анімовані дашики
                 float dashPattern = sin((i.uv.x * 10 + _Time.y * _Speed) / _DashLength) * 0.5 + 0.5;
-                dashPattern = pow(dashPattern, 3); // різкіші переходи
-                
-                // Градієнт по довжині
+                dashPattern = pow(dashPattern, 3); 
                 fixed4 color = lerp(_StartColor, _EndColor, i.uv.x);
-                
-                // М'яке згасання по краях
                 float edgeFade = 1.0 - pow(abs(i.uv.y - 0.5) * 2.0, 1.5);
-                
-                // Пульсуюче свічення
                 float pulse = sin(_Time.y * _Speed * 2) * 0.3 + 0.7;
-                
-                // Комбінуємо всі ефекти
                 color.rgb *= _Glow * _Brightness * pulse;
                 color.a *= edgeFade * dashPattern;
                 

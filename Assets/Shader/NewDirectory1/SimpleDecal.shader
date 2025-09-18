@@ -47,13 +47,10 @@ Shader "Custom/SimpleDecal"
             
             fixed4 frag(v2f i) : SV_Target
             {
-                // Отримуємо колір з текстури
                 fixed4 col = tex2D(_MainTex, i.uv) * _Color;
                 
-                // Застосовуємо множник альфи
                 col.a *= _Alpha;
                 
-                // М'який перехід на краях
                 float2 center = i.uv - 0.5;
                 float dist = length(center);
                 float edgeFade = 1.0 - smoothstep(0.4, 0.5, dist);

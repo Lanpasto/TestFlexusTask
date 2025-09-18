@@ -5,10 +5,10 @@ namespace Bullet
     [RequireComponent(typeof(Transform))]
     public class ProjectileMeshGenerator : MonoBehaviour
     {
-        public float radius = 0.1f;
-        public int segments = 16;
-        public int rings = 16;
-        public Material material;
+        [SerializeField]private float radius = 0.1f;
+        [SerializeField]private int segments = 16;
+        [SerializeField]private int rings = 16;
+        [SerializeField]private Material material;
 
         void Awake()
         {

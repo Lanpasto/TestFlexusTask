@@ -5,29 +5,29 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
     [Header("Move")]
-    public float moveSpeed = 5f;
-    public float gravity = -9.81f;
-    public float jumpSpeed = 5f;
+    [SerializeField]private float moveSpeed = 5f;
+    [SerializeField]private float jumpSpeed = 5f;
+    private float gravity = -9.81f;
 
     [Header("Look")]
-    public Transform cameraPivot; 
-    public float mouseSensitivity = 2f;
-    public float maxLookAngle = 75f;
+    [SerializeField]private  Transform cameraPivot; 
+    [SerializeField]private  float mouseSensitivity = 2f;
+    [SerializeField]private  float maxLookAngle = 75f;
     
     [Header("Interaction")]
-    public float interactRange = 2f;
-    public KeyCode interactKey = KeyCode.E;
+    [SerializeField]private  float interactRange = 2f;
+    private KeyCode interactKey = KeyCode.E;
 
-    CharacterController _cc;
-    Camera _cam;
-    float _verticalVelocity;
-    float _pitch;
-    float _yaw;
+    private CharacterController _cc;
+    private Camera _cam;
+    private float _verticalVelocity;
+    private float _pitch;
+    private float _yaw;
     
-    bool _isControllingCannon = false;
-    CannonSetup _currentCannon;
+    private bool _isControllingCannon = false;
+    private CannonSetup _currentCannon;
 
-    void Awake()
+    private void Awake()
     {
         _cc = GetComponent<CharacterController>();
         _cam = Camera.main;
@@ -38,7 +38,7 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
     }
 
-    void Update()
+    private void Update()
     {
         if (_isControllingCannon)
         {
@@ -56,7 +56,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    void HandleLook()
+    private void HandleLook()
     {
         float mx = Input.GetAxis("Mouse X") * mouseSensitivity;
         float my = Input.GetAxis("Mouse Y") * mouseSensitivity;
@@ -70,7 +70,7 @@ public class PlayerController : MonoBehaviour
             cameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
     }
 
-    void HandleMove()
+    private void HandleMove()
     {
         Vector3 inp = new Vector3(Input.GetAxis("Horizontal"), 0f, Input.GetAxis("Vertical"));
         Vector3 worldDir = transform.TransformDirection(inp);
@@ -88,7 +88,7 @@ public class PlayerController : MonoBehaviour
         _cc.Move(move * Time.deltaTime);
     }
 
-    void TryInteract()
+    private void TryInteract()
     {
         Ray ray = new Ray(_cam.transform.position, _cam.transform.forward);
         
@@ -118,7 +118,7 @@ public class PlayerController : MonoBehaviour
         Debug.Log("No cannon found nearby");
     }
 
-    void EnterCannon(CannonSetup cannon)
+    private void EnterCannon(CannonSetup cannon)
     {
         _isControllingCannon = true;
         _currentCannon = cannon;
@@ -130,7 +130,7 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
     }
 
-    void ExitCannon()
+    private void ExitCannon()
     {
         if (_currentCannon != null) 
             _currentCannon.OnExitControl();
@@ -144,7 +144,7 @@ public class PlayerController : MonoBehaviour
         Cursor.visible = false;
     }
     
-    void OnDrawGizmosSelected()
+    private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, interactRange);

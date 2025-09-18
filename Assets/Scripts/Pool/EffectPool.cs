@@ -6,15 +6,43 @@
  public class EffectPool : BasePool<EffectPool>
     {
         [Header("Effect Settings")]
-        public GameObject[] effectPrefabs;
-        public float defaultEffectDuration = 3f;
+        [SerializeField]private  GameObject[] effectPrefabs;
+        [SerializeField]private  float defaultEffectDuration = 3f;
         
-        private Dictionary<GameObject, Queue<GameObject>> _effectPools = new Dictionary<GameObject, Queue<GameObject>>();
-        private Dictionary<GameObject, GameObject> _activePrefabMap = new Dictionary<GameObject, GameObject>();
+        private readonly Dictionary<GameObject, Queue<GameObject>> _effectPools = new Dictionary<GameObject, Queue<GameObject>>();
+        private readonly Dictionary<GameObject, GameObject> _activePrefabMap = new Dictionary<GameObject, GameObject>();
+public void PlayEffect(GameObject effectPrefab, Vector3 position, Quaternion rotation = default)
+        {
+            if (!_effectPools.ContainsKey(effectPrefab))
+            {
+                Debug.LogWarning($"EffectPool: Ефект {effectPrefab.name} не в пулі!");
+                return;
+            }
 
+            GameObject effect;
+            var pool = _effectPools[effectPrefab];
+
+            if (pool.Count > 0)
+            {
+                effect = pool.Dequeue();
+            }
+            else
+            {
+                effect = Instantiate(effectPrefab, poolParent);
+            }
+
+            effect.transform.position = position;
+            effect.transform.rotation = rotation == default ? Quaternion.identity : rotation;
+            effect.SetActive(true);
+            
+            _activeObjects.Add(effect);
+            _activePrefabMap[effect] = effectPrefab;
+
+            StartCoroutine(ReturnEffectAfterTime(effect, effectPrefab));
+        }
         protected override GameObject GetPrefab()
         {
-            return null; // Не використовуємо один префаб
+            return null; 
         }
 
         protected override void InitializePool()
@@ -46,44 +74,7 @@
             Debug.Log($"EffectPool: Створено {_effectPools.Count} типів ефектів");
         }
 
-        public GameObject PlayEffect(GameObject effectPrefab, Vector3 position, Quaternion rotation = default)
-        {
-            if (!_effectPools.ContainsKey(effectPrefab))
-            {
-                Debug.LogWarning($"EffectPool: Ефект {effectPrefab.name} не в пулі!");
-                return null;
-            }
-
-            GameObject effect;
-            var pool = _effectPools[effectPrefab];
-
-            if (pool.Count > 0)
-            {
-                effect = pool.Dequeue();
-            }
-            else
-            {
-                effect = Instantiate(effectPrefab, poolParent);
-            }
-
-            effect.transform.position = position;
-            effect.transform.rotation = rotation == default ? Quaternion.identity : rotation;
-            effect.SetActive(true);
-            
-            _activeObjects.Add(effect);
-            _activePrefabMap[effect] = effectPrefab;
-
-            StartCoroutine(ReturnEffectAfterTime(effect, effectPrefab));
-            return effect;
-        }
-
-        public GameObject PlayEffect(int effectIndex, Vector3 position, Quaternion rotation = default)
-        {
-            if (effectPrefabs == null || effectIndex < 0 || effectIndex >= effectPrefabs.Length)
-                return null;
-            
-            return PlayEffect(effectPrefabs[effectIndex], position, rotation);
-        }
+        
 
         private IEnumerator ReturnEffectAfterTime(GameObject effect, GameObject prefab)
         {
@@ -130,27 +121,6 @@
             if (_effectPools.ContainsKey(prefab))
             {
                 _effectPools[prefab].Enqueue(effect);
-            }
-        }
-
-        protected override int GetDebugYOffset()
-        {
-            return 30;
-        }
-
-        protected override void OnGUI()
-        {
-            if (Debug.isDebugBuild)
-            {
-                int yOffset = 30;
-                foreach (var kvp in _effectPools)
-                {
-                    string effectName = kvp.Key.name;
-                    int poolCount = kvp.Value.Count;
-                    GUI.Label(new Rect(10, yOffset, 250, 20), $"Effect {effectName}: {poolCount}");
-                    yOffset += 20;
-                }
-                GUI.Label(new Rect(10, yOffset, 200, 20), $"Active Effects: {_activeObjects.Count}");
             }
         }
     }

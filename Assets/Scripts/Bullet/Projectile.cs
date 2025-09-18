@@ -4,13 +4,13 @@ namespace Cannon
 {
     public class Projectile : MonoBehaviour
     {
-        public float speed = 20f;
-        public float gravity = -9.81f;
-        public GameObject impactEffectPrefab;
+        [SerializeField]private float speed = 20f;
+        [SerializeField]private float gravity = -9.81f;
+        [SerializeField]private GameObject impactEffectPrefab;
 
         [Header("Ricochet Settings")] 
-        public float ricochetDamping = 0.7f;
-        public float minRicochetSpeed = 2f;
+        [SerializeField]private float ricochetDamping = 0.7f;
+        [SerializeField]private float minRicochetSpeed = 2f;
 
         private Vector3 _velocity;
         private bool _hasRicocheted = false;

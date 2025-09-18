@@ -19,11 +19,6 @@ namespace Cannon
                 projectileScript.ResetProjectile();
         }
 
-        protected override int GetDebugYOffset()
-        {
-            return 10;
-        }
-
         public GameObject CreateProjectile(Vector3 position, Vector3 direction)
         {
             GameObject projectile = GetObject();
@@ -34,21 +29,6 @@ namespace Cannon
                 script.SetDirection(direction);
 
             return projectile;
-        }
-
-        public GameObject GetProjectile()
-        {
-            return GetObject();
-        }
-
-        public void ReturnProjectile(GameObject projectile)
-        {
-            ReturnObject(projectile);
-        }
-
-        public void ReturnAllProjectiles()
-        {
-            ReturnAllObjects();
         }
     }
 }
