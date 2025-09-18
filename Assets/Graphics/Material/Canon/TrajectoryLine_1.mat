@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: TrajectoryLine
+  m_Name: TrajectoryLine_1
   m_Shader: {fileID: 4800000, guid: 78b3511922ba15e4887f7376694d5453, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -30,6 +30,6 @@ Material:
     - _Glow: 10
     - _Speed: 0.5
     m_Colors:
-    - _EndColor: {r: 0.9345505, g: 1, b: 0, a: 0.2}
-    - _StartColor: {r: 0, g: 0.42262125, b: 1, a: 1}
+    - _EndColor: {r: 1, g: 0, b: 0.11631107, a: 0.2}
+    - _StartColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
