@@ -1,4 +1,4 @@
-using Bullet;
+using Bullet.Decal;
 using Cannon;
 using UnityEngine;
 

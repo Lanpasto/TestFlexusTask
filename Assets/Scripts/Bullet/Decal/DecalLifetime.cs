@@ -1,11 +1,14 @@
 using UnityEngine;
 
-public class DecalLifetime : MonoBehaviour
+namespace Bullet.Decal
 {
-    public float lifetime = 30f;
-    
-    void Start()
+    public class DecalLifetime : MonoBehaviour
     {
-        Destroy(gameObject, lifetime);
+        public float lifetime = 30f;
+    
+        void Start()
+        {
+            Destroy(gameObject, lifetime);
+        }
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Bullet
+namespace Bullet.Decal
 {
     public class ProjectileDecalHandler : MonoBehaviour
     {
