@@ -9,7 +9,7 @@ namespace Cannon
         [SerializeField] private float rotationSpeed = 30f;
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField] private Transform firePoint;
-        [SerializeField] private float projectileSpeed = 20f;
+        [SerializeField] private float projectileSpeed = 1f;
         [SerializeField] private CameraShake cameraShake;
         [SerializeField] private TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
 
@@ -20,7 +20,7 @@ namespace Cannon
         [SerializeField] private float swaySpeed = 2f;
 
         [Header("Fire Settings")]
-        [SerializeField] private float fireForceMultiplier = 1f;
+        public float fireForceMultiplier = 1f;
 
         private bool _isControlled = false;
         private PlayerController _player;
