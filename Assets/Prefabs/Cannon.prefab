@@ -93,6 +93,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3150728625830764367}
   - component: {fileID: 383008828268619073}
+  - component: {fileID: 6794978262462046448}
   - component: {fileID: 7059285511424618893}
   m_Layer: 0
   m_Name: Cannon
@@ -130,13 +131,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d271de60c3117ca4594df2a3da93073e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  barrelPivot: {fileID: 3150728625830764367}
-  rotationSpeed: 60
+  barrelPivot: {fileID: 7559713696957703096}
+  rotationSpeed: 30
   projectilePrefab: {fileID: 4941906787336901907, guid: a3759dc9f4ee08a42aa3a4d1683ee60e, type: 3}
   firePoint: {fileID: 5980189095310016327}
-  projectileSpeed: 20
-  reverseDirection: 0
-  directionOffset: {x: 0, y: 0, z: 0}
+  projectileSpeed: 5
+  cameraShake: {fileID: 0}
   trajectory:
     showTrajectory: 1
     trajectoryPoints: 30
@@ -150,6 +150,32 @@ MonoBehaviour:
     trajectoryMaterial: {fileID: 2100000, guid: 67b63811bd28aa54f863762c73d23b22, type: 2}
     enableRicochet: 1
     ricochetDamping: 0.7
+  recoilDistance: 0.3
+  recoilSpeed: 10
+  swayAmplitude: 0.05
+  swaySpeed: 2
+  fireForceMultiplier: 1
+--- !u!114 &6794978262462046448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2258759872307460554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 456f237ae067c19488990e00415feeaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  decalCamera: {fileID: 0}
+  backgroundRT: {fileID: 8400000, guid: c8e64807dd22916409646c5b3d0eebe6, type: 2}
+  finalRT: {fileID: 0}
+  decalBlendMaterial: {fileID: 2100000, guid: 47adce09a1f12b74eb2317336f9c76fe, type: 2}
+  bulletHoleTexture: {fileID: 2800000, guid: 447b8cc701ef9fa448d3331b504c599b, type: 3}
+  decalSize: 0.5
+  decalLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!65 &7059285511424618893
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -280,7 +306,7 @@ Transform:
   m_GameObject: {fileID: 6670559086148403419}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: -0, z: -0.0098}
+  m_LocalPosition: {x: 0, y: -0, z: -0.00993}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

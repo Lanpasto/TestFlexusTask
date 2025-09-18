@@ -8,13 +8,13 @@ namespace Cannon
         public float gravity = -9.81f;
         public GameObject impactEffectPrefab;
 
-        [Header("Ricochet Settings")] public float ricochetDamping = 0.7f;
+        [Header("Ricochet Settings")] 
+        public float ricochetDamping = 0.7f;
         public float minRicochetSpeed = 2f;
 
         private Vector3 _velocity;
         private bool _hasRicocheted = false;
         private bool _isFromPool = false;
-
 
         void Start()
         {
@@ -55,23 +55,22 @@ namespace Cannon
         {
             if (!_hasRicocheted && _velocity.magnitude >= minRicochetSpeed)
             {
-                // Рикошет - НЕ малюємо декал, тільки рикошетимо
-                Vector3 reflectDir = Vector3.Reflect(_velocity.normalized, hit.normal);
-                float currentSpeed = _velocity.magnitude * ricochetDamping;
-                _velocity = reflectDir * currentSpeed;
+                // Рикошет
+                _velocity = Vector3.Reflect(_velocity.normalized, hit.normal) * (_velocity.magnitude * ricochetDamping);
                 _hasRicocheted = true;
                 transform.position = hit.point + hit.normal * 0.1f;
-
-                Debug.Log("Ricochet - no decal");
             }
             else
             {
-                // Фінальне влучення - малюємо декал і вибухаємо
-                Debug.Log("Final impact - creating decal");
-                DecalHandler.LeaveDecal(hit);
+                // Фінальне влучення
+                var decalHandler = FindObjectOfType<ProjectileDecalHandler>();
+                if (decalHandler != null)
+                    decalHandler.DrawDecal(hit.point, hit.normal);
+
                 Explode(hit.point);
             }
         }
+
 
         public void SetDirection(Vector3 dir)
         {
@@ -100,11 +99,5 @@ namespace Cannon
             else
                 Destroy(gameObject);
         }
-
-        void OnDestroy()
-        {
-            // Cleanup if needed
-        }
     }
 }
-  

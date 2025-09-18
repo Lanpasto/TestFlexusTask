@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 9040446924273292712}
   - component: {fileID: 5898550067990084843}
   - component: {fileID: 6396995592431167137}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Bullet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -50,10 +50,6 @@ MonoBehaviour:
   impactEffectPrefab: {fileID: 397959545751715728, guid: 7565f6c0769934249bc22099ef2cacd9, type: 3}
   ricochetDamping: 0.7
   minRicochetSpeed: 2
-  decalTexture: {fileID: 8400000, guid: c8e64807dd22916409646c5b3d0eebe6, type: 2}
-  decalDrawMaterial: {fileID: 2100000, guid: 1c9b3e472c024e94cbf528ffd65fe95c, type: 2}
-  decalSize: 4
-  decalColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &6396995592431167137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69,4 +65,4 @@ MonoBehaviour:
   radius: 0.1
   segments: 16
   rings: 16
-  material: {fileID: 2100000, guid: 00f26feb3f23cfe4c91797c8e2453260, type: 2}
+  material: {fileID: 2100000, guid: f370a4a3c545b75459bc167f78d80bb0, type: 2}

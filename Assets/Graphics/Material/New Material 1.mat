@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: New Material 1
-  m_Shader: {fileID: 4800000, guid: 7c8541ee8fb0c994496ebf4cb8d89244, type: 3}
+  m_Shader: {fileID: 4800000, guid: 7578b1f341b54bdbba1c851f41acb5ce, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -89,6 +89,7 @@ Material:
     - _Size: 0.1
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
+    - _Softness: 0.1
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _TimeOffset: 0
