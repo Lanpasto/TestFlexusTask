@@ -44,37 +44,24 @@ Shader "Custom/DecalBlend"
                 return o;
             }
             
-            fixed4 frag(v2f i) : SV_Target
-            {
-                // Отримуємо колір декалю
-                fixed4 decal = tex2D(_DecalTex, i.uv);
-                
-                // Отримуємо колір фону
-                fixed4 background = tex2D(_BackgroundTex, i.uv);
-                
-                // Якщо альфа декалю дуже мала - повертаємо прозорість
-                if (decal.a < 0.05)
-                {
-                    return fixed4(0, 0, 0, 0); // Повністю прозорий
-                }
-                
-                // Плавне змішування кольорів
-                // Декаль затемнює фон пропорційно своїй альфі
-                fixed3 darkenedBackground = background.rgb * (1.0 - _DecalStrength);
-                fixed3 finalColor = lerp(background.rgb, darkenedBackground, decal.a);
-                
-                // Додаємо колір самого декалю (якщо він не чорний)
-                finalColor = lerp(finalColor, decal.rgb, decal.a * 0.3);
-                
-                // Альфа виходу - це альфа декалю, але з м'яким переходом
-                float finalAlpha = decal.a;
-                
-                // М'який перехід біля країв
-                float edgeFade = smoothstep(0.0, 0.1, decal.a);
-                finalAlpha *= edgeFade;
-                
-                return fixed4(finalColor, finalAlpha);
-            }
+          fixed4 frag(v2f i) : SV_Target
+{
+    fixed4 background = tex2D(_BackgroundTex, i.uv);
+    fixed4 decal = tex2D(_DecalTex, i.uv);
+    
+    // Жорсткіша перевірка - майже чорний = немає геометрії
+   if (background.r > 0.9 && background.g < 0.1 && background.b > 0.9) // Магента
+    return fixed4(0, 0, 0, 0);
+    
+    // АБО використай альфа канал
+    if (background.a < 0.5)
+        return fixed4(0, 0, 0, 0);
+    
+    float decalStrength = decal.a;
+    fixed3 decalColor = fixed3(1, 1, 1);
+    
+    return fixed4(decalColor, decalStrength);
+}
             ENDCG
         }
     }

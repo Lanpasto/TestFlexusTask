@@ -21,7 +21,7 @@ public class ProjectileDecalHandler : MonoBehaviour
             decalCamera.depth = -100; 
             decalCamera.cullingMask = decalLayers;
             decalCamera.clearFlags = CameraClearFlags.Color;
-            decalCamera.backgroundColor = Color.clear;
+            decalCamera.backgroundColor = Color.magenta;
         }
 
         if (backgroundRT == null)
@@ -54,17 +54,27 @@ public class ProjectileDecalHandler : MonoBehaviour
 
     private void CaptureBackground(Vector3 worldPos, Vector3 normal)
     {
+        // ДОДАЙ: Очисти RT перед рендером
+        RenderTexture.active = backgroundRT;
+        GL.Clear(true, true, Color.black);
+        RenderTexture.active = null;
+    
         decalCamera.transform.position = worldPos + normal * 0.5f;
         decalCamera.transform.rotation = Quaternion.LookRotation(-normal);
         decalCamera.orthographicSize = decalSize;
         decalCamera.targetTexture = backgroundRT;
-
         decalCamera.Render();
     }
 
     private void BlendDecalWithBackground()
     {
-       
+        // Очисти finalRT
+        RenderTexture.active = finalRT;
+        GL.Clear(true, true, Color.clear);
+        RenderTexture.active = null;
+    
+        decalBlendMaterial.SetTexture("_BackgroundTex", backgroundRT);
+        decalBlendMaterial.SetTexture("_DecalTex", bulletHoleTexture);
         Graphics.Blit(backgroundRT, finalRT, decalBlendMaterial);
     }
 
@@ -80,7 +90,7 @@ public class ProjectileDecalHandler : MonoBehaviour
         decalQuad.transform.localScale = Vector3.one * decalSize;
 
         Material decalMat = new Material(Shader.Find("Custom/SimpleDecal"));
-        decalMat.SetTexture("_MainTex", bulletHoleTexture);
+        decalMat.SetTexture("_MainTex", finalRT );
         decalMat.SetColor("_Color", new Color(0, 0, 0, 1)); 
         decalMat.SetFloat("_Alpha", 0.8f);
 

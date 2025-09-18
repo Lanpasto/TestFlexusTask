@@ -46,18 +46,18 @@ Shader "Custom/SimpleDecal"
             }
             
             fixed4 frag(v2f i) : SV_Target
-            {
-                fixed4 col = tex2D(_MainTex, i.uv) * _Color;
-                
-                col.a *= _Alpha;
-                
-                float2 center = i.uv - 0.5;
-                float dist = length(center);
-                float edgeFade = 1.0 - smoothstep(0.4, 0.5, dist);
-                col.a *= edgeFade;
-                
-                return col;
-            }
+{
+    fixed4 col = tex2D(_MainTex, i.uv) * _Color;
+    
+    col.a *= _Alpha;
+    
+    float2 center = i.uv - 0.5;
+    float dist = length(center);
+    float edgeFade = 1.0 - smoothstep(0.4, 0.5, dist);
+    col.a *= edgeFade;
+    
+    return col;
+}
             ENDCG
         }
     }
