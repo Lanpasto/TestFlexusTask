@@ -5,8 +5,6 @@ Shader "Custom/DecalBlend"
         _BackgroundTex ("Background Texture", 2D) = "white" {}
         _DecalTex ("Decal Texture", 2D) = "white" {}
         _DecalStrength ("Decal Strength", Range(0,1)) = 0.8
-        _DecalPos ("Decal Position", Vector) = (0,0,0,0)
-        _DecalSize ("Decal Size", Float) = 0.5
     }
     
     SubShader
@@ -37,8 +35,6 @@ Shader "Custom/DecalBlend"
             sampler2D _BackgroundTex;
             sampler2D _DecalTex;
             float _DecalStrength;
-            float4 _DecalPos;
-            float _DecalSize;
             
             v2f vert(appdata v)
             {
@@ -53,21 +49,31 @@ Shader "Custom/DecalBlend"
                 // Отримуємо колір декалю
                 fixed4 decal = tex2D(_DecalTex, i.uv);
                 
-                // КЛЮЧОВЕ: якщо альфа декалю 0 - повертаємо повністю прозорий піксель
-                if (decal.a < 0.01)
-                {
-                    discard; // Або return fixed4(0,0,0,0);
-                }
-                
-                // Отримуємо колір фону тільки там де є декаль
+                // Отримуємо колір фону
                 fixed4 background = tex2D(_BackgroundTex, i.uv);
                 
-                // Змішуємо: фон затемнюємо пропорційно до альфи декалю
-                fixed3 darkened = background.rgb * (1.0 - decal.a * _DecalStrength);
-                fixed3 final = lerp(background.rgb, darkened, decal.a);
+                // Якщо альфа декалю дуже мала - повертаємо прозорість
+                if (decal.a < 0.05)
+                {
+                    return fixed4(0, 0, 0, 0); // Повністю прозорий
+                }
                 
-                // ВАЖЛИВО: альфа виходу = альфа декалю (не фону!)
-                return fixed4(final, decal.a);
+                // Плавне змішування кольорів
+                // Декаль затемнює фон пропорційно своїй альфі
+                fixed3 darkenedBackground = background.rgb * (1.0 - _DecalStrength);
+                fixed3 finalColor = lerp(background.rgb, darkenedBackground, decal.a);
+                
+                // Додаємо колір самого декалю (якщо він не чорний)
+                finalColor = lerp(finalColor, decal.rgb, decal.a * 0.3);
+                
+                // Альфа виходу - це альфа декалю, але з м'яким переходом
+                float finalAlpha = decal.a;
+                
+                // М'який перехід біля країв
+                float edgeFade = smoothstep(0.0, 0.1, decal.a);
+                finalAlpha *= edgeFade;
+                
+                return fixed4(finalColor, finalAlpha);
             }
             ENDCG
         }

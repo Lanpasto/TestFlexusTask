@@ -54,7 +54,7 @@ public class ProjectileDecalHandler : MonoBehaviour
         BlendDecalWithBackground();
 
         // КРОК 3: Створюємо quad з результатом
-        CreateDecalQuad(worldPos, normal);
+        DrawSimpleDecal(worldPos, normal);
     }
 
     private void CaptureBackground(Vector3 worldPos, Vector3 normal)
@@ -71,41 +71,34 @@ public class ProjectileDecalHandler : MonoBehaviour
 
     private void BlendDecalWithBackground()
     {
-        // Налаштовуємо параметри для shader'а змішування
-        decalBlendMaterial.SetTexture("_BackgroundTex", backgroundRT);
-        decalBlendMaterial.SetTexture("_DecalTex", bulletHoleTexture);
-        decalBlendMaterial.SetFloat("_DecalStrength", 0.8f);
-
-        // Змішуємо фон + декаль = фінальний результат
+       
         Graphics.Blit(backgroundRT, finalRT, decalBlendMaterial);
     }
 
-    private void CreateDecalQuad(Vector3 worldPos, Vector3 normal)
+    public void DrawSimpleDecal(Vector3 worldPos, Vector3 normal)
     {
-        // Створюємо quad для відображення результату
-        GameObject decalQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        decalQuad.name = "BulletDecal";
+        if (!bulletHoleTexture) return;
 
-        // Позиціювання quad'а
+        // Створюємо простий quad з декалем
+        GameObject decalQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        decalQuad.name = "SimpleDecal";
+
         decalQuad.transform.position = worldPos + normal * 0.001f;
         decalQuad.transform.rotation = Quaternion.LookRotation(-normal);
         decalQuad.transform.localScale = Vector3.one * decalSize;
 
-        // Створюємо унікальний матеріал для цього декалю
-        Material decalMat = new Material(Shader.Find("Unlit/Transparent"));
-        decalMat.mainTexture = finalRT;
-        decalMat.color = Color.white;
+        // Використовуємо простий shader
+        Material decalMat = new Material(Shader.Find("Custom/SimpleDecal"));
+        decalMat.SetTexture("_MainTex", bulletHoleTexture);
+        decalMat.SetColor("_Color", new Color(0, 0, 0, 1)); // Чорний слід
+        decalMat.SetFloat("_Alpha", 0.8f);
 
-        // Застосовуємо матеріал
         Renderer renderer = decalQuad.GetComponent<Renderer>();
         renderer.material = decalMat;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        renderer.receiveShadows = false;
 
-        // Видаляємо collider
         DestroyImmediate(decalQuad.GetComponent<Collider>());
-
-        // Додаємо компонент для автоматичного видалення
+    
         DecalLifetime lifetime = decalQuad.AddComponent<DecalLifetime>();
         lifetime.lifetime = 30f;
     }
