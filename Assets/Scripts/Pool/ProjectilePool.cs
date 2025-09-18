@@ -1,6 +1,7 @@
+using Bullet.BulletLogic;
 using UnityEngine;
 
-namespace Cannon
+namespace Pool
 {
     public class ProjectilePool : BasePool<ProjectilePool>
     {

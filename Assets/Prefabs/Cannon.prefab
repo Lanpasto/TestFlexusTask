@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4921365124531040388}
   - component: {fileID: 1922340709551740502}
   m_Layer: 0
-  m_Name: Platform (1)
+  m_Name: Platform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -135,7 +135,6 @@ MonoBehaviour:
   rotationSpeed: 30
   projectilePrefab: {fileID: 4941906787336901907, guid: a3759dc9f4ee08a42aa3a4d1683ee60e, type: 3}
   firePoint: {fileID: 5980189095310016327}
-  projectileSpeed: 5
   cameraShake: {fileID: 0}
   trajectory:
     showTrajectory: 1
@@ -144,17 +143,18 @@ MonoBehaviour:
     obstacleLayerMask:
       serializedVersion: 2
       m_Bits: 4294967295
-    ignoreLayerMask:
-      serializedVersion: 2
-      m_Bits: 0
     trajectoryMaterial: {fileID: 2100000, guid: 67b63811bd28aa54f863762c73d23b22, type: 2}
     enableRicochet: 1
     ricochetDamping: 0.7
+    ignoreLayerMask:
+      serializedVersion: 2
+      m_Bits: 0
   recoilDistance: 0.3
   recoilSpeed: 10
   swayAmplitude: 0.05
   swaySpeed: 2
   fireForceMultiplier: 1
+  baseProjectileForce: 15
 --- !u!114 &6794978262462046448
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -171,7 +171,7 @@ MonoBehaviour:
   backgroundRT: {fileID: 8400000, guid: c8e64807dd22916409646c5b3d0eebe6, type: 2}
   finalRT: {fileID: 0}
   decalBlendMaterial: {fileID: 2100000, guid: 47adce09a1f12b74eb2317336f9c76fe, type: 2}
-  bulletHoleTexture: {fileID: 2800000, guid: 447b8cc701ef9fa448d3331b504c599b, type: 3}
+  bulletHoleTexture: {fileID: 2800000, guid: 9708383cf8acac14d94349b17e1e5cad, type: 3}
   decalSize: 0.5
   decalLayers:
     serializedVersion: 2
@@ -209,7 +209,7 @@ GameObject:
   - component: {fileID: 3101846811606773832}
   - component: {fileID: 741378691282393455}
   m_Layer: 0
-  m_Name: Muzzle (1)
+  m_Name: Muzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

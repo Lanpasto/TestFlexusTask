@@ -1,9 +1,10 @@
- using System.Collections;
- using System.Collections.Generic;
- using Cannon;
- using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
- public class EffectPool : BasePool<EffectPool>
+namespace Pool
+{
+    public class EffectPool : BasePool<EffectPool>
     {
         [Header("Effect Settings")]
         [SerializeField]private  GameObject[] effectPrefabs;
@@ -11,7 +12,7 @@
         
         private readonly Dictionary<GameObject, Queue<GameObject>> _effectPools = new Dictionary<GameObject, Queue<GameObject>>();
         private readonly Dictionary<GameObject, GameObject> _activePrefabMap = new Dictionary<GameObject, GameObject>();
-public void PlayEffect(GameObject effectPrefab, Vector3 position, Quaternion rotation = default)
+        public void PlayEffect(GameObject effectPrefab, Vector3 position, Quaternion rotation = default)
         {
             if (!_effectPools.ContainsKey(effectPrefab))
             {
@@ -124,3 +125,4 @@ public void PlayEffect(GameObject effectPrefab, Vector3 position, Quaternion rot
             }
         }
     }
+}

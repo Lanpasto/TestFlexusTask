@@ -1,8 +1,7 @@
-using UnityEngine;
 using System.Collections.Generic;
-using System.Collections;
+using UnityEngine;
 
-namespace Cannon
+namespace Pool
 {
     public abstract class BasePool<T> : MonoBehaviour where T : BasePool<T>
     {

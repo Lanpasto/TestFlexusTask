@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Bullet
+namespace Bullet.BulletLogic
 {
     [RequireComponent(typeof(Transform))]
     public class ProjectileMeshGenerator : MonoBehaviour
