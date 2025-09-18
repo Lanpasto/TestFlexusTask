@@ -14,10 +14,10 @@
             [Header("Settings")]
             [SerializeField] private float changeStepPercent = 50f;
 
-            private float maxForceValue = 20f;
+            private float maxForceValue = 5f;
             private float minForceValue = 0f;
 
-            private float maxSpeedValue = 50f;
+            private float maxSpeedValue = 5f;
             private float minSpeedValue = 1f;
 
             void Update()
