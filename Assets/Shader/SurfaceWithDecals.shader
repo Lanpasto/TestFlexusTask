@@ -7,6 +7,8 @@ Shader "Custom/SurfaceWithDecals"
         _Color ("Color", Color) = (1,1,1,1)
         _Metallic ("Metallic", Range(0,1)) = 0.0
         _Smoothness ("Smoothness", Range(0,1)) = 0.5
+        _DecalStrength ("Decal Strength", Range(0,1)) = 1.0
+        _NormalMap ("Normal Map", 2D) = "bump" {}
     }
     
     SubShader
@@ -20,6 +22,7 @@ Shader "Custom/SurfaceWithDecals"
         
         sampler2D _MainTex;
         sampler2D _DecalTexture;
+        sampler2D _NormalMap;
         
         struct Input
         {
@@ -28,6 +31,7 @@ Shader "Custom/SurfaceWithDecals"
         
         half _Smoothness;
         half _Metallic;
+        half _DecalStrength;
         fixed4 _Color;
         
         void surf (Input IN, inout SurfaceOutputStandard o)
@@ -35,11 +39,16 @@ Shader "Custom/SurfaceWithDecals"
             // Основна текстура
             fixed4 c = tex2D(_MainTex, IN.uv_MainTex) * _Color;
             
-            // Декалі
+            // Декалі з альфа-каналом
             fixed4 decal = tex2D(_DecalTexture, IN.uv_MainTex);
             
-            // Змішуємо основну текстуру з декалями
-            o.Albedo = lerp(c.rgb, decal.rgb, decal.a);
+            // Змішуємо основну текстуру з декалями використовуючи альфа
+            float decalAlpha = decal.a * _DecalStrength;
+            o.Albedo = lerp(c.rgb, decal.rgb, decalAlpha);
+            
+            // Нормальна мапа
+            fixed3 normal = UnpackNormal(tex2D(_NormalMap, IN.uv_MainTex));
+            o.Normal = normal;
             
             o.Metallic = _Metallic;
             o.Smoothness = _Smoothness;

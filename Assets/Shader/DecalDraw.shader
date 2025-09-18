@@ -48,26 +48,20 @@ Shader "Custom/DecalDraw"
                 return o;
             }
             
-            fixed4 frag (v2f i) : SV_Target
-            {
-                // Відстань від поточного піксела до точки попадання
-                float2 hitUV = _HitUV.xy;
-                float2 diff = i.uv - hitUV;
-                
-                // Враховуємо aspect ratio якщо потрібно
-                // diff.y *= _ScreenParams.y / _ScreenParams.x;
-                
-                float dist = length(diff);
-                
-                // Створюємо круглу декаль з м'яким краєм
-                float decal = 1.0 - smoothstep(_Size * 0.5, _Size, dist);
-                
-                // Додаткова перевірка для точності
-                if (dist > _Size) discard;
-                
-                // Повертаємо колір з альфою
-                return fixed4(_Color.rgb, _Color.a * decal);
-            }
+          sampler2D _MainTex;
+
+fixed4 frag (v2f i) : SV_Target
+{
+    fixed4 baseCol = tex2D(_MainTex, i.uv); // старий RenderTexture
+    float2 hitUV = _HitUV.xy;
+    float2 diff = i.uv - hitUV;
+    float dist = length(diff);
+    float decal = 1.0 - smoothstep(_Size * 0.5, _Size, dist);
+    if (dist > _Size) return baseCol;
+    fixed4 newColor = fixed4(_Color.rgb, _Color.a * decal);
+    return lerp(baseCol, newColor, newColor.a);
+}
+
             ENDCG
         }
     }

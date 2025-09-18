@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Cannon
-{
+{          
     public class CannonSetup : MonoBehaviour
     {
         [Header("Settings Cannon")]
@@ -19,13 +19,16 @@ namespace Cannon
         [SerializeField] private float swayAmplitude = 0.05f;
         [SerializeField] private float swaySpeed = 2f;
 
+        [Header("Fire Settings")]
+        [SerializeField] private float fireForceMultiplier = 1f;
+
         private bool _isControlled = false;
         private PlayerController _player;
         private Vector3 _initialBarrelLocalPos;
         private float _recoilOffset = 0f;
         private float _recoilVelocity = 0f;
         private Vector3 directionOffset = Vector3.zero;
-        
+
         void Start()
         {
             trajectory.Initialize(gameObject);
@@ -68,7 +71,7 @@ namespace Cannon
             if (firePoint != null)
             {
                 Vector3 startPos = firePoint.position;
-                Vector3 startVel = GetShootDirection() * projectileSpeed;
+                Vector3 startVel = GetShootDirection() * projectileSpeed * fireForceMultiplier;
                 if (projectilePrefab != null)
                 {
                     int projectileLayer = projectilePrefab.layer;
@@ -98,22 +101,29 @@ namespace Cannon
             cameraShake.Shake();
             _recoilOffset = -recoilDistance;
 
+            Vector3 shootVelocity = GetShootDirection() * projectileSpeed * fireForceMultiplier;
+
             if (ProjectilePool.Instance != null)
             {
-                ProjectilePool.Instance.CreateProjectile(firePoint.position, GetShootDirection());
+                var projObj = ProjectilePool.Instance.CreateProjectile(firePoint.position, shootVelocity);;
+                var projectileScript = projObj.GetComponent<Projectile>();
+                if (projectileScript != null)
+                    projectileScript.SetDirection(shootVelocity);
             }
             else
             {
                 GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
                 var projectileScript = proj.GetComponent<Projectile>();
-                if (projectileScript != null) projectileScript.SetDirection(GetShootDirection());
+                if (projectileScript != null)
+                    projectileScript.SetDirection(shootVelocity);
             }
         }
 
         Vector3 GetShootDirection()
         {
             Vector3 direction = firePoint.forward;
-            if (directionOffset != Vector3.zero) direction = Quaternion.Euler(directionOffset) * direction;
+            if (directionOffset != Vector3.zero)
+                direction = Quaternion.Euler(directionOffset) * direction;
             return direction.normalized;
         }
 
