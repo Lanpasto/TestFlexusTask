@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Cannon
 {
-    public class Projectile : MonoBehaviour  // ВИПРАВЛЕНО: MonoBehaviour замість BasePool
+    public class Projectile : MonoBehaviour 
     {
         public float speed = 20f;
         public float gravity = -9.81f;
@@ -15,7 +15,7 @@ namespace Cannon
         [Header("Decal")]
         public RenderTexture decalTexture;
         public Material decalDrawMaterial;
-        public float decalSize = 0.05f;
+        public float decalSize = 0.001f;
         public Color decalColor = Color.black;
 
         private Vector3 _velocity;

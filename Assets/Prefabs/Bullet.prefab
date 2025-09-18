@@ -47,11 +47,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 20
   gravity: -9.81
-  maxBounces: 2
   impactEffectPrefab: {fileID: 397959545751715728, guid: 7565f6c0769934249bc22099ef2cacd9, type: 3}
+  ricochetDamping: 0.7
+  minRicochetSpeed: 2
   decalTexture: {fileID: 8400000, guid: c8e64807dd22916409646c5b3d0eebe6, type: 2}
   decalDrawMaterial: {fileID: 2100000, guid: 1c9b3e472c024e94cbf528ffd65fe95c, type: 2}
-  decalSize: 0.05
+  decalSize: 0.02
   decalColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &6396995592431167137
 MonoBehaviour:

@@ -4,26 +4,33 @@ namespace Cannon
 {
     public class CannonSetup : MonoBehaviour
     {
-        [Header("Cannon Settings")]
-        public Transform barrelPivot;
-        public float rotationSpeed = 30f;
-        public GameObject projectilePrefab;
-        public Transform firePoint;
-        public float projectileSpeed = 20f;
-        
-        [Header("Direction Fix")]
-        public bool reverseDirection = false;
-        public Vector3 directionOffset = Vector3.zero;
+        [Header("Settings Cannon")]
+        [SerializeField] private Transform barrelPivot;
+        [SerializeField] private float rotationSpeed = 30f;
+        [SerializeField] private GameObject projectilePrefab;
+        [SerializeField] private Transform firePoint;
+        [SerializeField] private float projectileSpeed = 20f;
+        [SerializeField] private CameraShake cameraShake;
+        [SerializeField] private TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
 
-        [Header("Trajectory")]
-        public TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
-        
-        private bool _isControlled = false;  // ВИПРАВЛЕНО: замінив * на _
-        private PlayerController _player;  // ВИПРАВЛЕНО: замінив * на _
+        [Header("Barrel Motion")]
+        [SerializeField] private float recoilDistance = 0.3f;
+        [SerializeField] private float recoilSpeed = 10f;
+        [SerializeField] private float swayAmplitude = 0.05f;
+        [SerializeField] private float swaySpeed = 2f;
 
+        private bool _isControlled = false;
+        private PlayerController _player;
+        private Vector3 _initialBarrelLocalPos;
+        private float _recoilOffset = 0f;
+        private float _recoilVelocity = 0f;
+        private Vector3 directionOffset = Vector3.zero;
+        
         void Start()
         {
             trajectory.Initialize(gameObject);
+            if (barrelPivot != null)
+                _initialBarrelLocalPos = barrelPivot.localPosition;
         }
 
         void Update()
@@ -32,6 +39,7 @@ namespace Cannon
 
             HandleInput();
             UpdateTrajectory();
+            ApplyBarrelMotion();
         }
 
         void HandleInput()
@@ -40,11 +48,19 @@ namespace Cannon
             float v = -Input.GetAxis("Mouse Y");
 
             if (barrelPivot != null)
-                barrelPivot.Rotate(v * rotationSpeed * Time.deltaTime,
-                    h * rotationSpeed * Time.deltaTime, 0f);
+                barrelPivot.Rotate(v * rotationSpeed * Time.deltaTime, h * rotationSpeed * Time.deltaTime, 0f);
 
             if (Input.GetButtonDown("Fire1"))
                 Fire();
+        }
+
+        void ApplyBarrelMotion()
+        {
+            if (barrelPivot == null) return;
+
+            float swayOffset = Mathf.Sin(Time.time * swaySpeed) * swayAmplitude;
+            _recoilOffset = Mathf.SmoothDamp(_recoilOffset, 0f, ref _recoilVelocity, 0.1f);
+            barrelPivot.localPosition = _initialBarrelLocalPos + barrelPivot.forward * (_recoilOffset + swayOffset);
         }
 
         void UpdateTrajectory()
@@ -53,22 +69,19 @@ namespace Cannon
             {
                 Vector3 startPos = firePoint.position;
                 Vector3 startVel = GetShootDirection() * projectileSpeed;
-                
-                // Автоматично ігноруємо снаряди під час розрахунку траєкторії
                 if (projectilePrefab != null)
                 {
                     int projectileLayer = projectilePrefab.layer;
                     trajectory.ignoreLayerMask |= (1 << projectileLayer);
                 }
-                
                 trajectory.Show(startPos, startVel);
             }
         }
 
         public void OnEnterControl(PlayerController player)
         {
-            _isControlled = true;  // ВИПРАВЛЕНО: замінив isControlled на _isControlled
-            _player = player;  // ВИПРАВЛЕНО: замінив player на _player
+            _isControlled = true;
+            _player = player;
         }
 
         public void OnExitControl()
@@ -82,37 +95,25 @@ namespace Cannon
         {
             if (projectilePrefab == null || firePoint == null) return;
 
-            // ПОКРАЩЕНО: Використовуємо новий метод пулу
+            cameraShake.Shake();
+            _recoilOffset = -recoilDistance;
+
             if (ProjectilePool.Instance != null)
             {
                 ProjectilePool.Instance.CreateProjectile(firePoint.position, GetShootDirection());
             }
             else
             {
-                // Fallback
                 GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
                 var projectileScript = proj.GetComponent<Projectile>();
-                if (projectileScript != null)
-                    projectileScript.SetDirection(GetShootDirection());
+                if (projectileScript != null) projectileScript.SetDirection(GetShootDirection());
             }
-        }
-
-        void ShowTrajectory()
-        {
-            if (_isControlled)
-                UpdateTrajectory();
         }
 
         Vector3 GetShootDirection()
         {
             Vector3 direction = firePoint.forward;
-            
-            if (reverseDirection)
-                direction = -direction;
-                
-            if (directionOffset != Vector3.zero)
-                direction = Quaternion.Euler(directionOffset) * direction;
-            
+            if (directionOffset != Vector3.zero) direction = Quaternion.Euler(directionOffset) * direction;
             return direction.normalized;
         }
 

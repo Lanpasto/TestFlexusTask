@@ -3,6 +3,9 @@ using System.Collections;
 
 public class CameraShake : MonoBehaviour
 {
+    [SerializeField] private float duration = 0.5f;
+    [SerializeField] private float magnitude = 0.2f;
+
     private Vector3 _originalPos;
 
     private void Awake()
@@ -10,24 +13,27 @@ public class CameraShake : MonoBehaviour
         _originalPos = transform.localPosition;
     }
 
-    public void Shake(float duration, float magnitude)
+    public void Shake()
     {
         StopAllCoroutines();
-        StartCoroutine(DoShake(duration, magnitude));
+        StartCoroutine(DoShake());
     }
 
-    private IEnumerator DoShake(float duration, float magnitude)
+    private IEnumerator DoShake()
     {
         float elapsed = 0f;
 
         while (elapsed < duration)
         {
-            float x = Random.Range(-1f, 1f) * magnitude;
-            float y = Random.Range(-1f, 1f) * magnitude;
+            elapsed += Time.deltaTime;
+            float percentComplete = elapsed / duration;
+
+            float damper = 1.0f - Mathf.Clamp(4.0f * percentComplete - 3.0f, 0f, 1f);
+
+            float x = (Random.value * 2f - 1f) * magnitude * damper;
+            float y = (Random.value * 2f - 1f) * magnitude * damper;
 
             transform.localPosition = _originalPos + new Vector3(x, y, 0f);
-
-            elapsed += Time.deltaTime;
             yield return null;
         }
 
