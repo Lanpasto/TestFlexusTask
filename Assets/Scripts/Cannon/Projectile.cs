@@ -11,7 +11,7 @@ namespace Cannon
 
         [Header("Decal")]
         public RenderTexture decalTexture;
-        public Material decalDrawMaterial; // Шейдер для малювання сліду
+        public Material decalDrawMaterial;
         public float decalSize = 0.05f;
         public Color decalColor = Color.black;
 
@@ -20,7 +20,9 @@ namespace Cannon
 
         void Start()
         {
-            _velocity = transform.forward * speed;
+            // Використовуємо початкову швидкість, яка буде встановлена через SetDirection
+            if (_velocity == Vector3.zero)
+                _velocity = transform.forward * speed;
         }
 
         void Update()
@@ -38,7 +40,9 @@ namespace Cannon
                 transform.position += move;
             }
 
-            transform.forward = _velocity.normalized;
+            // Орієнтуємо снаряд за напрямком руху
+            if (_velocity != Vector3.zero)
+                transform.rotation = Quaternion.LookRotation(_velocity.normalized);
         }
 
         void HandleCollision(RaycastHit hit)
@@ -69,6 +73,7 @@ namespace Cannon
             Graphics.Blit(null, decalTexture, decalDrawMaterial);
             RenderTexture.active = null;
         }
+
         public void SetDirection(Vector3 dir)
         {
             _velocity = dir.normalized * speed;

@@ -6,174 +6,106 @@ namespace Cannon
     {
         [Header("Cannon Settings")]
         public Transform barrelPivot;
-        public float rotationSpeed = 60f;
+        public float rotationSpeed = 30f;
         public GameObject projectilePrefab;
         public Transform firePoint;
+        public float projectileSpeed = 20f;
         
-        [Header("Direction Control")]
-        [Tooltip("Напрямок пострілу відносно barrelPivot. За замовчуванням вперед.")]
-        public Vector3 shootDirection = Vector3.forward;
+        [Header("Direction Fix")]
+        public bool reverseDirection = false;
+        public Vector3 directionOffset = Vector3.zero;
+
+        [Header("Trajectory")]
+        public TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
         
-        [Header("Pitch/Yaw Limits")]
-        public float maxPitch = 75f;
-        public float minPitch = -5f;
-        public float maxYaw = 90f;
-        public float minYaw = -90f;
+        private bool _isControlled = false;
+        private PlayerController _player;
 
-        bool _isControlled = false;
-        PlayerController _player;
-
-        float _yaw;
-        float _pitch;
+        void Start()
+        {
+            trajectory.Initialize(gameObject);
+        }
 
         void Update()
         {
             if (!_isControlled) return;
 
-            HandleLook();
+            HandleInput();
+            UpdateTrajectory();
+        }
+
+        void HandleInput()
+        {
+            float h = Input.GetAxis("Mouse X");
+            float v = -Input.GetAxis("Mouse Y");
+
+            if (barrelPivot != null)
+                barrelPivot.Rotate(v * rotationSpeed * Time.deltaTime,
+                    h * rotationSpeed * Time.deltaTime, 0f);
 
             if (Input.GetButtonDown("Fire1"))
                 Fire();
         }
 
-        void HandleLook()
+        void UpdateTrajectory()
         {
-            float h = Input.GetAxis("Mouse X") * rotationSpeed * Time.deltaTime;
-            float v = Input.GetAxis("Mouse Y") * rotationSpeed * Time.deltaTime;
-
-            _yaw += h;
-            _pitch -= v; // Можете спробувати _pitch += v якщо хочете інвертувати вертикальну вісь
-            
-            // Обмеження кутів
-            _pitch = Mathf.Clamp(_pitch, minPitch, maxPitch);
-            _yaw = Mathf.Clamp(_yaw, minYaw, maxYaw);
-
-            if (barrelPivot != null)
-                barrelPivot.localRotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            if (firePoint != null)
+            {
+                Vector3 startPos = firePoint.position;
+                Vector3 startVel = GetShootDirection() * projectileSpeed;
+                trajectory.Show(startPos, startVel);
+            }
         }
 
         public void OnEnterControl(PlayerController player)
         {
             _isControlled = true;
             _player = player;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
         }
 
         public void OnExitControl()
         {
             _isControlled = false;
             _player = null;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            trajectory.Hide();
         }
 
         void Fire()
         {
-            if (projectilePrefab == null || firePoint == null)
-                return;
+            if (projectilePrefab == null || firePoint == null) return;
 
-            // Обчислюємо напрямок стрільби незалежно від орієнтації моделі
-            Vector3 worldShootDir = GetShootDirection();
-
-            GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.LookRotation(worldShootDir));
-
+            GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
             var projectileScript = proj.GetComponent<Projectile>();
             if (projectileScript != null)
-                projectileScript.SetDirection(worldShootDir);
-                
-            // Дебаг візуалізація
-            Debug.DrawRay(firePoint.position, worldShootDir * 10f, Color.cyan, 2f);
-            Debug.Log($"Pitch: {_pitch:F1}°, Yaw: {_yaw:F1}° -> Direction: {worldShootDir}");
+                projectileScript.SetDirection(GetShootDirection());
+
+            // Ховаємо траєкторію на момент пострілу
+            trajectory.Hide();
+            Invoke(nameof(ShowTrajectory), 0.3f);
         }
 
-        /// <summary>
-        /// Обчислює напрямок стрільби у світових координатах
-        /// </summary>
+        void ShowTrajectory()
+        {
+            if (_isControlled)
+                UpdateTrajectory();
+        }
+
         Vector3 GetShootDirection()
         {
-            // Створюємо напрямок стрільби безпосередньо з кутів, а не через Transform
-            // Це гарантує стабільний напрямок незалежно від орієнтації моделі
-            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            Vector3 localDirection = rotation * shootDirection.normalized;
+            Vector3 direction = firePoint.forward;
             
-            // Перетворюємо в світові координати відносно основи пушки
-            if (barrelPivot != null)
-            {
-                return barrelPivot.parent.TransformDirection(localDirection);
-            }
-            else
-            {
-                return transform.TransformDirection(localDirection);
-            }
-        }
-
-        /// <summary>
-        /// Скидає кути пушки до початкового стану
-        /// </summary>
-        public void ResetAngles()
-        {
-            _yaw = 0f;
-            _pitch = 0f;
-            if (barrelPivot != null)
-                barrelPivot.localRotation = Quaternion.identity;
-        }
-
-        /// <summary>
-        /// Встановлює конкретні кути пушки
-        /// </summary>
-        public void SetAngles(float pitch, float yaw)
-        {
-            _pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
-            _yaw = Mathf.Clamp(yaw, minYaw, maxYaw);
+            if (reverseDirection)
+                direction = -direction;
+                
+            if (directionOffset != Vector3.zero)
+                direction = Quaternion.Euler(directionOffset) * direction;
             
-            if (barrelPivot != null)
-                barrelPivot.localRotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            return direction.normalized;
         }
 
-        void OnDrawGizmosSelected()
+        void OnDestroy()
         {
-            if (firePoint != null)
-            {
-                Vector3 worldShootDir = GetShootDirection();
-                
-                // Основний напрямок стрільби (зелений)
-                Gizmos.color = Color.green;
-                Gizmos.DrawRay(firePoint.position, worldShootDir * 5f);
-                
-                // Позначаємо точку пострілу
-                Gizmos.color = Color.white;
-                Gizmos.DrawWireSphere(firePoint.position, 0.1f);
-                
-                // Показуємо локальний напрямок (синій)
-                if (barrelPivot != null)
-                {
-                    Gizmos.color = Color.blue;
-                    Vector3 localDir = barrelPivot.TransformDirection(shootDirection);
-                    Gizmos.DrawRay(firePoint.position, localDir * 3f);
-                }
-                
-                // Діапазон кутів (жовтий)
-                if (barrelPivot != null)
-                {
-                    Gizmos.color = Color.yellow;
-                    Vector3 center = barrelPivot.position;
-                    
-                    // Показуємо мінімальний та максимальний кути підйому
-                    Vector3 minPitchDir = Quaternion.Euler(minPitch, _yaw, 0) * shootDirection;
-                    Vector3 maxPitchDir = Quaternion.Euler(maxPitch, _yaw, 0) * shootDirection;
-                    
-                    Gizmos.DrawRay(center, barrelPivot.TransformDirection(minPitchDir) * 2f);
-                    Gizmos.DrawRay(center, barrelPivot.TransformDirection(maxPitchDir) * 2f);
-                }
-            }
-        }
-
-        void OnValidate()
-        {
-            // Автоматично нормалізуємо напрямок стрільби в редакторі
-            if (shootDirection != Vector3.zero)
-                shootDirection = shootDirection.normalized;
+            trajectory.Cleanup();
         }
     }
 }
