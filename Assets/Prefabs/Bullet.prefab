@@ -9,7 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9040446924273292712}
-  - component: {fileID: 2386212219594553379}
+  - component: {fileID: 5898550067990084843}
+  - component: {fileID: 6396995592431167137}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -32,7 +33,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2386212219594553379
+--- !u!114 &5898550067990084843
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,11 +42,30 @@ MonoBehaviour:
   m_GameObject: {fileID: 4941906787336901907}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89e9ee0449c877e4f95a766ed839e8b3, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d5133aac2d143b99c40491842551f82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 20
   gravity: -9.81
-  bounceDamping: 0.7
-  maxBounces: 3
-  lifetime: 5
+  maxBounces: 2
+  impactEffectPrefab: {fileID: 397959545751715728, guid: 7565f6c0769934249bc22099ef2cacd9, type: 3}
+  decalTexture: {fileID: 8400000, guid: c8e64807dd22916409646c5b3d0eebe6, type: 2}
+  decalDrawMaterial: {fileID: 2100000, guid: 1c9b3e472c024e94cbf528ffd65fe95c, type: 2}
+  decalSize: 0.05
+  decalColor: {r: 0, g: 0, b: 0, a: 1}
+--- !u!114 &6396995592431167137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4941906787336901907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b7083d5b5ecca549af00fe7f9fa45d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  radius: 0.1
+  segments: 16
+  rings: 16
+  material: {fileID: 2100000, guid: 00f26feb3f23cfe4c91797c8e2453260, type: 2}

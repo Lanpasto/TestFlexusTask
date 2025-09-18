@@ -1,4 +1,4 @@
-using Canon;
+using Cannon;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -94,9 +94,11 @@ public class PlayerController : MonoBehaviour
         
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
         {
+            Debug.Log("Hit: " + hit.collider.name);
             var cannon = hit.collider.GetComponent<CannonSetup>();
             if (cannon != null)
             {
+                Debug.Log("Cannon found via Raycast");
                 EnterCannon(cannon);
                 return;
             }
