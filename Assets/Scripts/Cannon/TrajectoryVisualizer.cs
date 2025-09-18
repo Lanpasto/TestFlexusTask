@@ -6,11 +6,11 @@ namespace Cannon
     public class TrajectoryVisualizer
     {
         [Header("Settings")]
-        [SerializeField]private bool showTrajectory = true;
-        [SerializeField]private int trajectoryPoints = 30;
-        [SerializeField]private float trajectoryTimeStep = 0.1f;
-        [SerializeField]private LayerMask obstacleLayerMask = -1;
-        [SerializeField]private Material trajectoryMaterial;
+        [SerializeField] private bool showTrajectory = true;
+        [SerializeField] private int trajectoryPoints = 30;
+        [SerializeField] private float trajectoryTimeStep = 0.1f;
+        [SerializeField] private LayerMask obstacleLayerMask = -1;
+        [SerializeField] private Material trajectoryMaterial;
         
         [Header("Ricochet")]
         public bool enableRicochet = true;

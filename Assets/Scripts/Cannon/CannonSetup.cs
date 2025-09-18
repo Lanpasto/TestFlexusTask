@@ -9,7 +9,6 @@ namespace Cannon
         [SerializeField] private float rotationSpeed = 30f;
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField] private Transform firePoint;
-        [SerializeField] private float projectileSpeed = 1f;
         [SerializeField] private CameraShake cameraShake;
         [SerializeField] private TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
 
@@ -21,14 +20,16 @@ namespace Cannon
 
         [Header("Fire Settings")]
         public float fireForceMultiplier = 1f;
+        [SerializeField] private float baseProjectileForce = 15f; 
 
         private bool _isControlled = false;
         private PlayerController _player;
         private Vector3 _initialBarrelLocalPos;
         private float _recoilOffset = 0f;
         private float _recoilVelocity = 0f;
-        private Vector3 directionOffset = Vector3.zero;
-
+        private Vector3 _directionOffset = Vector3.zero;
+        private float _projectileSpeed = 1f;
+        
         void Start()
         {
             trajectory.Initialize(gameObject);
@@ -44,43 +45,13 @@ namespace Cannon
             UpdateTrajectory();
             ApplyBarrelMotion();
         }
-
-        void HandleInput()
+        
+        public float ProjectileSpeed
         {
-            float h = Input.GetAxis("Mouse X");
-            float v = -Input.GetAxis("Mouse Y");
-
-            if (barrelPivot != null)
-                barrelPivot.Rotate(v * rotationSpeed * Time.deltaTime, h * rotationSpeed * Time.deltaTime, 0f);
-
-            if (Input.GetButtonDown("Fire1"))
-                Fire();
+            get => _projectileSpeed;
+            set => _projectileSpeed = Mathf.Max(0f, value);
         }
-
-        void ApplyBarrelMotion()
-        {
-            if (barrelPivot == null) return;
-
-            float swayOffset = Mathf.Sin(Time.time * swaySpeed) * swayAmplitude;
-            _recoilOffset = Mathf.SmoothDamp(_recoilOffset, 0f, ref _recoilVelocity, 0.1f);
-            barrelPivot.localPosition = _initialBarrelLocalPos + barrelPivot.forward * (_recoilOffset + swayOffset);
-        }
-
-        void UpdateTrajectory()
-        {
-            if (firePoint != null)
-            {
-                Vector3 startPos = firePoint.position;
-                Vector3 startVel = GetShootDirection() * projectileSpeed * fireForceMultiplier;
-                if (projectilePrefab != null)
-                {
-                    int projectileLayer = projectilePrefab.layer;
-                    trajectory.ignoreLayerMask |= (1 << projectileLayer);
-                }
-                trajectory.Show(startPos, startVel);
-            }
-        }
-
+        
         public void OnEnterControl(PlayerController player)
         {
             _isControlled = true;
@@ -94,40 +65,82 @@ namespace Cannon
             trajectory.Hide();
         }
 
-        void Fire()
+        private void HandleInput()
+        {
+            float h = Input.GetAxis("Mouse X");
+            float v = -Input.GetAxis("Mouse Y");
+
+            if (barrelPivot != null)
+                barrelPivot.Rotate(v * rotationSpeed * Time.deltaTime, h * rotationSpeed * Time.deltaTime, 0f);
+
+            if (Input.GetButtonDown("Fire1"))
+                Fire();
+        }
+
+        private void ApplyBarrelMotion()
+        {
+            if (barrelPivot == null) return;
+
+            float swayOffset = Mathf.Sin(Time.time * swaySpeed) * swayAmplitude;
+            _recoilOffset = Mathf.SmoothDamp(_recoilOffset, 0f, ref _recoilVelocity, 0.1f);
+            barrelPivot.localPosition = _initialBarrelLocalPos + barrelPivot.forward * (_recoilOffset + swayOffset);
+        }
+
+        private void UpdateTrajectory()
+        {
+            if (firePoint != null)
+            {
+                Vector3 startPos = firePoint.position;
+                Vector3 startVel = GetShootDirection() * baseProjectileForce * fireForceMultiplier;
+                if (projectilePrefab != null)
+                {
+                    int projectileLayer = projectilePrefab.layer;
+                    trajectory.ignoreLayerMask |= (1 << projectileLayer);
+                }
+                trajectory.Show(startPos, startVel);
+            }
+        }
+
+        private void Fire()
         {
             if (projectilePrefab == null || firePoint == null) return;
 
             cameraShake.Shake();
             _recoilOffset = -recoilDistance;
 
-            Vector3 shootVelocity = GetShootDirection() * projectileSpeed * fireForceMultiplier;
+            Vector3 shootVelocity = GetShootDirection() * baseProjectileForce * fireForceMultiplier;
 
             if (ProjectilePool.Instance != null)
             {
-                var projObj = ProjectilePool.Instance.CreateProjectile(firePoint.position, shootVelocity);;
+                var projObj = ProjectilePool.Instance.CreateProjectile(firePoint.position, shootVelocity);
                 var projectileScript = projObj.GetComponent<Projectile>();
                 if (projectileScript != null)
+                {
                     projectileScript.SetDirection(shootVelocity);
+                    projectileScript.SetSpeedMultiplier(_projectileSpeed); 
+                }
             }
             else
             {
                 GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
                 var projectileScript = proj.GetComponent<Projectile>();
                 if (projectileScript != null)
+                {
                     projectileScript.SetDirection(shootVelocity);
+                    projectileScript.SetSpeedMultiplier(_projectileSpeed); 
+                }
             }
         }
 
-        Vector3 GetShootDirection()
+        private Vector3 GetShootDirection()
         {
             Vector3 direction = firePoint.forward;
-            if (directionOffset != Vector3.zero)
-                direction = Quaternion.Euler(directionOffset) * direction;
+            if (_directionOffset != Vector3.zero)
+                direction = Quaternion.Euler(_directionOffset) * direction;
             return direction.normalized;
         }
 
-        void OnDestroy()
+        private void OnDestroy()
         {
             trajectory.Cleanup();
         }
