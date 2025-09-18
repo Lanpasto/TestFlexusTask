@@ -18,8 +18,8 @@ namespace Cannon
         [Header("Trajectory")]
         public TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
         
-        private bool _isControlled = false;
-        private PlayerController _player;
+        private bool _isControlled = false;  // ВИПРАВЛЕНО: замінив * на _
+        private PlayerController _player;  // ВИПРАВЛЕНО: замінив * на _
 
         void Start()
         {
@@ -53,14 +53,22 @@ namespace Cannon
             {
                 Vector3 startPos = firePoint.position;
                 Vector3 startVel = GetShootDirection() * projectileSpeed;
+                
+                // Автоматично ігноруємо снаряди під час розрахунку траєкторії
+                if (projectilePrefab != null)
+                {
+                    int projectileLayer = projectilePrefab.layer;
+                    trajectory.ignoreLayerMask |= (1 << projectileLayer);
+                }
+                
                 trajectory.Show(startPos, startVel);
             }
         }
 
         public void OnEnterControl(PlayerController player)
         {
-            _isControlled = true;
-            _player = player;
+            _isControlled = true;  // ВИПРАВЛЕНО: замінив isControlled на _isControlled
+            _player = player;  // ВИПРАВЛЕНО: замінив player на _player
         }
 
         public void OnExitControl()
@@ -78,10 +86,6 @@ namespace Cannon
             var projectileScript = proj.GetComponent<Projectile>();
             if (projectileScript != null)
                 projectileScript.SetDirection(GetShootDirection());
-
-            // Ховаємо траєкторію на момент пострілу
-            trajectory.Hide();
-            Invoke(nameof(ShowTrajectory), 0.3f);
         }
 
         void ShowTrajectory()

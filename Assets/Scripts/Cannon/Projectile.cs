@@ -8,6 +8,10 @@ namespace Cannon
         public float gravity = -9.81f;
         public int maxBounces = 2;
         public GameObject impactEffectPrefab;
+        
+        [Header("Ricochet Settings")]
+        public float ricochetDamping = 0.7f;  // Коефіцієнт втрати енергії при рикошеті
+        public float minRicochetSpeed = 2f;   // Мінімальна швидкість для рикошету
 
         [Header("Decal")]
         public RenderTexture decalTexture;
@@ -16,23 +20,28 @@ namespace Cannon
         public Color decalColor = Color.black;
 
         private Vector3 _velocity;
-        private int _bounces = 0;
+        private bool _hasRicocheted = false;  // Чи був рикошет
 
         void Start()
         {
             // Використовуємо початкову швидкість, яка буде встановлена через SetDirection
             if (_velocity == Vector3.zero)
-                _velocity = transform.forward * speed;
+                _velocity = transform.forward * speed;  // ВИПРАВЛЕНО: множення замість пробілу
         }
 
         void Update()
         {
+            // ВИПРАВЛЕНО: використовуємо власну гравітацію для кращого контролю
             _velocity.y += gravity * Time.deltaTime;
 
-            Vector3 move = _velocity * Time.deltaTime;
-            if (Physics.Raycast(transform.position, _velocity.normalized, out RaycastHit hit, move.magnitude))
+            Vector3 move = _velocity * Time.deltaTime;  // ВИПРАВЛЕНО: множення
+            
+            // ПОКРАЩЕНО: використовуємо SphereCast для кращого виявлення колізій
+            float radius = GetComponent<SphereCollider>()?.radius ?? 0.05f;
+            if (Physics.SphereCast(transform.position, radius, _velocity.normalized, out RaycastHit hit, move.magnitude))
             {
-                transform.position = hit.point;
+                // Встановлюємо позицію трохи віддаленіше від точки зіткнення
+                transform.position = hit.point - _velocity.normalized * radius;
                 HandleCollision(hit);
             }
             else
@@ -43,21 +52,35 @@ namespace Cannon
             // Орієнтуємо снаряд за напрямком руху
             if (_velocity != Vector3.zero)
                 transform.rotation = Quaternion.LookRotation(_velocity.normalized);
+                
+            // ДОДАНО: перевірка на падіння занадто низько
+            if (transform.position.y < -50f)
+            {
+                Destroy(gameObject);
+            }
         }
 
         void HandleCollision(RaycastHit hit)
         {
             LeaveDecal(hit);
 
-            _bounces++;
-            if (_bounces >= maxBounces)
+            // Один рикошет, потім вибух
+            if (!_hasRicocheted && _velocity.magnitude >= minRicochetSpeed)
             {
-                Explode(hit.point);
-                return;
+                // Рикошет
+                Vector3 reflectDir = Vector3.Reflect(_velocity.normalized, hit.normal);
+                float currentSpeed = _velocity.magnitude * ricochetDamping;
+                _velocity = reflectDir * currentSpeed;
+                _hasRicocheted = true;
+                
+                // Невеликий відступ від поверхні
+                transform.position = hit.point + hit.normal * 0.1f;
             }
-
-            Vector3 reflectDir = Vector3.Reflect(_velocity, hit.normal);
-            _velocity = reflectDir.normalized * speed;
+            else
+            {
+                // Вибух (після першого удару або рикошету)
+                Explode(hit.point);
+            }
         }
 
         void LeaveDecal(RaycastHit hit)
@@ -65,6 +88,7 @@ namespace Cannon
             if (decalTexture == null || decalDrawMaterial == null) return;
 
             Vector2 uv = hit.textureCoord;
+            // ВИПРАВЛЕНО: використовуємо правильну назву змінної
             decalDrawMaterial.SetVector("_HitUV", new Vector4(uv.x, uv.y, 0, 0));
             decalDrawMaterial.SetFloat("_Size", decalSize);
             decalDrawMaterial.SetColor("_Color", decalColor);

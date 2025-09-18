@@ -134,15 +134,22 @@ MonoBehaviour:
   rotationSpeed: 60
   projectilePrefab: {fileID: 4941906787336901907, guid: a3759dc9f4ee08a42aa3a4d1683ee60e, type: 3}
   firePoint: {fileID: 5980189095310016327}
+  projectileSpeed: 20
   reverseDirection: 0
   directionOffset: {x: 0, y: 0, z: 0}
-  showTrajectory: 1
-  trajectoryPoints: 50
-  trajectoryTimeStep: 0.1
-  projectileSpeed: 20
-  obstacleLayerMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
+  trajectory:
+    showTrajectory: 1
+    trajectoryPoints: 30
+    trajectoryTimeStep: 0.1
+    obstacleLayerMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    ignoreLayerMask:
+      serializedVersion: 2
+      m_Bits: 0
+    trajectoryMaterial: {fileID: 2100000, guid: 67b63811bd28aa54f863762c73d23b22, type: 2}
+    enableRicochet: 1
+    ricochetDamping: 0.7
 --- !u!65 &7059285511424618893
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -10,16 +10,16 @@ namespace Cannon
         public int trajectoryPoints = 30;
         public float trajectoryTimeStep = 0.1f;
         public LayerMask obstacleLayerMask = -1;
+        public LayerMask ignoreLayerMask = 0; // ДОДАНО: ігноруємо певні шари (наприклад, снаряди)
         public Material trajectoryMaterial;
         
-        [Header("Bounce")]
-        public bool enableBounce = true;
-        public int maxBounces = 2;
-        public float bounceDamping = 0.6f;
+        [Header("Ricochet")]
+        public bool enableRicochet = true;
+        public float ricochetDamping = 0.7f;
         
-        private LineRenderer _line;
-        private Material _matInstance;
-        private Vector3[] _currentPoints;
+        private LineRenderer _line;  // ВИПРАВЛЕНО: замінив * на _
+        private Material _matInstance;  // ВИПРАВЛЕНО: замінив * на _
+        private Vector3[] _currentPoints;  // ВИПРАВЛЕНО: замінив * на _
 
         public void Initialize(GameObject parent)
         {
@@ -74,7 +74,10 @@ namespace Cannon
         Vector3[] CalculateTrajectory(Vector3 pos, Vector3 vel)
         {
             var points = new System.Collections.Generic.List<Vector3>();
-            int bounces = 0;
+            bool hasRicocheted = false;
+            
+            // Створюємо маску що виключає ігноровані шари
+            LayerMask finalMask = obstacleLayerMask & ~ignoreLayerMask;
             
             for (int i = 0; i < trajectoryPoints; i++)
             {
@@ -83,23 +86,26 @@ namespace Cannon
                 vel += Physics.gravity * trajectoryTimeStep;
                 Vector3 nextPos = pos + vel * trajectoryTimeStep;
 
-                if (Physics.Linecast(pos, nextPos, out RaycastHit hit, obstacleLayerMask))
+                if (Physics.Linecast(pos, nextPos, out RaycastHit hit, finalMask))
                 {
                     points.Add(hit.point);
                     
-                    if (enableBounce && bounces < maxBounces && vel.magnitude > 1f)
+                    // Один рикошет, потім вибух
+                    if (enableRicochet && !hasRicocheted && vel.magnitude > 2f)
                     {
-                        vel = Vector3.Reflect(vel, hit.normal) * bounceDamping;
+                        vel = Vector3.Reflect(vel, hit.normal) * ricochetDamping;
                         pos = hit.point + hit.normal * 0.01f;
-                        bounces++;
+                        hasRicocheted = true;
                         continue;
                     }
+                    
+                    // Вибух після першого удару або рикошету
                     break;
                 }
                 
                 pos = nextPos;
                 
-                if (pos.y < -50f) break; // Не рахуємо занадто низько
+                if (pos.y < -50f) break;
             }
 
             return points.ToArray();
