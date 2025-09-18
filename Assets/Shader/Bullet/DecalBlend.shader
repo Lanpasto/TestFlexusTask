@@ -49,11 +49,9 @@ Shader "Custom/DecalBlend"
     fixed4 background = tex2D(_BackgroundTex, i.uv);
     fixed4 decal = tex2D(_DecalTex, i.uv);
     
-    // Жорсткіша перевірка - майже чорний = немає геометрії
-   if (background.r > 0.9 && background.g < 0.1 && background.b > 0.9) // Магента
+   if (background.r > 0.9 && background.g < 0.1 && background.b > 0.9) 
     return fixed4(0, 0, 0, 0);
     
-    // АБО використай альфа канал
     if (background.a < 0.5)
         return fixed4(0, 0, 0, 0);
     

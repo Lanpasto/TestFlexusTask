@@ -1,106 +1,108 @@
 using UnityEngine;
 
-public class ProjectileDecalHandler : MonoBehaviour
+namespace Bullet
 {
-    [Header("Decal Settings")]
-    [SerializeField]private Camera decalCamera;
-    [SerializeField]private RenderTexture backgroundRT;  
-    [SerializeField]private RenderTexture finalRT;       
-    [SerializeField]private Material decalBlendMaterial; 
-    [SerializeField]private Texture2D bulletHoleTexture; 
-    [SerializeField]private float decalSize = 0.5f;
-    [SerializeField]private LayerMask decalLayers = -1; 
-
-    void Start()
+    public class ProjectileDecalHandler : MonoBehaviour
     {
-        if (decalCamera)
+        [Header("Decal Settings")] [SerializeField]
+        private Camera decalCamera;
+
+        [SerializeField] private RenderTexture backgroundRT;
+        [SerializeField] private RenderTexture finalRT;
+        [SerializeField] private Material decalBlendMaterial;
+        [SerializeField] private Texture2D bulletHoleTexture;
+        [SerializeField] private float decalSize = 0.5f;
+        [SerializeField] private LayerMask decalLayers = -1;
+
+        void Start()
         {
-            decalCamera.orthographic = true;
-            decalCamera.nearClipPlane = 0.01f;
-            decalCamera.farClipPlane = 1f;
-            decalCamera.depth = -100; 
-            decalCamera.cullingMask = decalLayers;
-            decalCamera.clearFlags = CameraClearFlags.Color;
-            decalCamera.backgroundColor = Color.magenta;
+            if (decalCamera)
+            {
+                decalCamera.orthographic = true;
+                decalCamera.nearClipPlane = 0.01f;
+                decalCamera.farClipPlane = 1f;
+                decalCamera.depth = -100;
+                decalCamera.cullingMask = decalLayers;
+                decalCamera.clearFlags = CameraClearFlags.Color;
+                decalCamera.backgroundColor = Color.magenta;
+            }
+
+            if (backgroundRT == null)
+            {
+                backgroundRT = new RenderTexture(512, 512, 16);
+                backgroundRT.format = RenderTextureFormat.ARGB32;
+            }
+
+            if (finalRT == null)
+            {
+                finalRT = new RenderTexture(512, 512, 16);
+                finalRT.format = RenderTextureFormat.ARGB32;
+            }
         }
 
-        if (backgroundRT == null)
+        public void DrawDecal(Vector3 worldPos, Vector3 normal)
         {
-            backgroundRT = new RenderTexture(512, 512, 16);
-            backgroundRT.format = RenderTextureFormat.ARGB32;
+            if (!decalCamera || !backgroundRT || !finalRT || !decalBlendMaterial || !bulletHoleTexture)
+            {
+                Debug.LogWarning("DecalHandler: Missing components!");
+                return;
+            }
+
+            CaptureBackground(worldPos, normal);
+
+            BlendDecalWithBackground();
+
+            DrawSimpleDecal(worldPos, normal);
         }
 
-        if (finalRT == null)
+        private void CaptureBackground(Vector3 worldPos, Vector3 normal)
         {
-            finalRT = new RenderTexture(512, 512, 16);
-            finalRT.format = RenderTextureFormat.ARGB32;
-        }
-    }
+            RenderTexture.active = backgroundRT;
+            GL.Clear(true, true, Color.black);
+            RenderTexture.active = null;
 
-    public void DrawDecal(Vector3 worldPos, Vector3 normal)
-    {
-        if (!decalCamera || !backgroundRT || !finalRT || !decalBlendMaterial || !bulletHoleTexture)
-        {
-            Debug.LogWarning("DecalHandler: Missing components!");
-            return;
+            decalCamera.transform.position = worldPos + normal * 0.5f;
+            decalCamera.transform.rotation = Quaternion.LookRotation(-normal);
+            decalCamera.orthographicSize = decalSize;
+            decalCamera.targetTexture = backgroundRT;
+            decalCamera.Render();
         }
 
-        CaptureBackground(worldPos, normal);
+        private void BlendDecalWithBackground()
+        {
+            RenderTexture.active = finalRT;
+            GL.Clear(true, true, Color.clear);
+            RenderTexture.active = null;
 
-        BlendDecalWithBackground();
+            decalBlendMaterial.SetTexture("_BackgroundTex", backgroundRT);
+            decalBlendMaterial.SetTexture("_DecalTex", bulletHoleTexture);
+            Graphics.Blit(backgroundRT, finalRT, decalBlendMaterial);
+        }
 
-        DrawSimpleDecal(worldPos, normal);
-    }
+        private void DrawSimpleDecal(Vector3 worldPos, Vector3 normal)
+        {
+            if (!bulletHoleTexture) return;
 
-    private void CaptureBackground(Vector3 worldPos, Vector3 normal)
-    {
-        // ДОДАЙ: Очисти RT перед рендером
-        RenderTexture.active = backgroundRT;
-        GL.Clear(true, true, Color.black);
-        RenderTexture.active = null;
-    
-        decalCamera.transform.position = worldPos + normal * 0.5f;
-        decalCamera.transform.rotation = Quaternion.LookRotation(-normal);
-        decalCamera.orthographicSize = decalSize;
-        decalCamera.targetTexture = backgroundRT;
-        decalCamera.Render();
-    }
+            GameObject decalQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            decalQuad.name = "SimpleDecal";
 
-    private void BlendDecalWithBackground()
-    {
-        // Очисти finalRT
-        RenderTexture.active = finalRT;
-        GL.Clear(true, true, Color.clear);
-        RenderTexture.active = null;
-    
-        decalBlendMaterial.SetTexture("_BackgroundTex", backgroundRT);
-        decalBlendMaterial.SetTexture("_DecalTex", bulletHoleTexture);
-        Graphics.Blit(backgroundRT, finalRT, decalBlendMaterial);
-    }
+            decalQuad.transform.position = worldPos + normal * 0.001f;
+            decalQuad.transform.rotation = Quaternion.LookRotation(-normal);
+            decalQuad.transform.localScale = Vector3.one * decalSize;
 
-    public void DrawSimpleDecal(Vector3 worldPos, Vector3 normal)
-    {
-        if (!bulletHoleTexture) return;
+            Material decalMat = new Material(Shader.Find("Custom/SimpleDecal"));
+            decalMat.SetTexture("_MainTex", finalRT);
+            decalMat.SetColor("_Color", new Color(0, 0, 0, 1));
+            decalMat.SetFloat("_Alpha", 0.8f);
 
-        GameObject decalQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        decalQuad.name = "SimpleDecal";
+            Renderer renderer = decalQuad.GetComponent<Renderer>();
+            renderer.material = decalMat;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        decalQuad.transform.position = worldPos + normal * 0.001f;
-        decalQuad.transform.rotation = Quaternion.LookRotation(-normal);
-        decalQuad.transform.localScale = Vector3.one * decalSize;
+            DestroyImmediate(decalQuad.GetComponent<Collider>());
 
-        Material decalMat = new Material(Shader.Find("Custom/SimpleDecal"));
-        decalMat.SetTexture("_MainTex", finalRT );
-        decalMat.SetColor("_Color", new Color(0, 0, 0, 1)); 
-        decalMat.SetFloat("_Alpha", 0.8f);
-
-        Renderer renderer = decalQuad.GetComponent<Renderer>();
-        renderer.material = decalMat;
-        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        DestroyImmediate(decalQuad.GetComponent<Collider>());
-    
-        DecalLifetime lifetime = decalQuad.AddComponent<DecalLifetime>();
-        lifetime.lifetime = 30f;
+            DecalLifetime lifetime = decalQuad.AddComponent<DecalLifetime>();
+            lifetime.lifetime = 30f;
+        }
     }
 }
