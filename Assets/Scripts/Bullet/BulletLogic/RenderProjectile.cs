@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Bullet.BulletLogic
 {
     [RequireComponent(typeof(Transform))]
-    public class ProjectileMeshGenerator : MonoBehaviour
+    public class RenderProjectile : MonoBehaviour
     {
         [SerializeField]private float radius = 0.1f;
         [SerializeField]private int segments = 16;

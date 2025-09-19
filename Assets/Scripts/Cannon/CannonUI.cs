@@ -14,11 +14,11 @@
             [Header("Settings")]
             [SerializeField] private float changeStepPercent = 50f;
 
-            private float maxForceValue = 5f;
-            private float minForceValue = 0f;
+            private readonly float _maxForceValue = 5f;
+            private readonly float _minForceValue = 0f;
 
-            private float maxSpeedValue = 5f;
-            private float minSpeedValue = 1f;
+            private readonly float _maxSpeedValue = 5f;
+            private readonly float _minSpeedValue = 1f;
 
             void Update()
             {
@@ -28,31 +28,31 @@
                 
                 if (Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.KeypadPlus))
                     cannonSetup.fireForceMultiplier = Mathf.Min(
-                        cannonSetup.fireForceMultiplier + maxForceValue * (delta / 100f),
-                        maxForceValue);
+                        cannonSetup.fireForceMultiplier + _maxForceValue * (delta / 100f),
+                        _maxForceValue);
 
                 if (Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.KeypadMinus))
                     cannonSetup.fireForceMultiplier = Mathf.Max(
-                        cannonSetup.fireForceMultiplier - maxForceValue * (delta / 100f),
-                        minForceValue);
+                        cannonSetup.fireForceMultiplier - _maxForceValue * (delta / 100f),
+                        _minForceValue);
 
                 if (Input.GetKey(KeyCode.RightBracket)) 
                     cannonSetup.ProjectileSpeed = Mathf.Min(
-                        cannonSetup.ProjectileSpeed + maxSpeedValue * (delta / 100f),
-                        maxSpeedValue);
+                        cannonSetup.ProjectileSpeed + _maxSpeedValue * (delta / 100f),
+                        _maxSpeedValue);
 
                 if (Input.GetKey(KeyCode.LeftBracket)) 
                     cannonSetup.ProjectileSpeed = Mathf.Max(
-                        cannonSetup.ProjectileSpeed - maxSpeedValue * (delta / 100f),
-                        minSpeedValue);
+                        cannonSetup.ProjectileSpeed - _maxSpeedValue * (delta / 100f),
+                        _minSpeedValue);
 
                 UpdateSettingsText();
             }
 
-            void UpdateSettingsText()
+            private void UpdateSettingsText()
             {
-                float forcePercent = (cannonSetup.fireForceMultiplier / maxForceValue) * 100f;
-                float speedPercent = (cannonSetup.ProjectileSpeed / maxSpeedValue) * 100f;
+                float forcePercent = (cannonSetup.fireForceMultiplier / _maxForceValue) * 100f;
+                float speedPercent = (cannonSetup.ProjectileSpeed / _maxSpeedValue) * 100f;
 
                 settingsText.text =
                     $"Force: {Mathf.RoundToInt(forcePercent)}%\n" +

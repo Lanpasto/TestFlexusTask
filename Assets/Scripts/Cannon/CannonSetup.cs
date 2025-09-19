@@ -4,26 +4,27 @@ using Pool;
 using UnityEngine;
 
 namespace Cannon
-{          
+{
     public class CannonSetup : MonoBehaviour
     {
-        [Header("Settings Cannon")]
-        [SerializeField] private Transform barrelPivot;
+        [Header("Settings Cannon")] [SerializeField]
+        private Transform barrelPivot;
+
         [SerializeField] private float rotationSpeed = 30f;
         [SerializeField] private GameObject projectilePrefab;
         [SerializeField] private Transform firePoint;
         [SerializeField] private CameraShake cameraShake;
         [SerializeField] private TrajectoryVisualizer trajectory = new TrajectoryVisualizer();
 
-        [Header("Barrel Motion")]
-        [SerializeField] private float recoilDistance = 0.3f;
+        [Header("Barrel Motion")] [SerializeField]
+        private float recoilDistance = 0.3f;
+
         [SerializeField] private float recoilSpeed = 10f;
         [SerializeField] private float swayAmplitude = 0.05f;
         [SerializeField] private float swaySpeed = 2f;
 
-        [Header("Fire Settings")]
-        public float fireForceMultiplier = 1f;
-        [SerializeField] private float baseProjectileForce = 15f; 
+        [Header("Fire Settings")] public float fireForceMultiplier = 1f;
+        [SerializeField] private float baseProjectileForce = 15f;
 
         private bool _isControlled = false;
         private PlayerController _player;
@@ -32,15 +33,15 @@ namespace Cannon
         private float _recoilVelocity = 0f;
         private Vector3 _directionOffset = Vector3.zero;
         private float _projectileSpeed = 1f;
-        
-        void Start()
+
+        private void Start()
         {
             trajectory.Initialize(gameObject);
             if (barrelPivot != null)
                 _initialBarrelLocalPos = barrelPivot.localPosition;
         }
 
-        void Update()
+        private void Update()
         {
             if (!_isControlled) return;
 
@@ -48,13 +49,13 @@ namespace Cannon
             UpdateTrajectory();
             ApplyBarrelMotion();
         }
-        
+
         public float ProjectileSpeed
         {
             get => _projectileSpeed;
             set => _projectileSpeed = Mathf.Max(0f, value);
         }
-        
+
         public void OnEnterControl(PlayerController player)
         {
             _isControlled = true;
@@ -100,38 +101,55 @@ namespace Cannon
                     int projectileLayer = projectilePrefab.layer;
                     trajectory.ignoreLayerMask |= (1 << projectileLayer);
                 }
+
                 trajectory.Show(startPos, startVel);
             }
         }
 
         private void Fire()
         {
-            if (projectilePrefab == null || firePoint == null) return;
+            if (!CanFire()) return;
 
+            ApplyRecoilAndShake();
+
+            Vector3 shootVelocity = GetShootVelocity();
+
+            GameObject projObj = SpawnProjectile(shootVelocity);
+            if (projObj != null)
+                SetupProjectile(projObj, shootVelocity);
+        }
+
+        private bool CanFire()
+        {
+            return projectilePrefab != null && firePoint != null;
+        }
+
+        private void ApplyRecoilAndShake()
+        {
             cameraShake.Shake();
             _recoilOffset = -recoilDistance;
+        }
 
-            Vector3 shootVelocity = GetShootDirection() * baseProjectileForce * fireForceMultiplier;
+        private Vector3 GetShootVelocity()
+        {
+            return GetShootDirection() * baseProjectileForce * fireForceMultiplier;
+        }
 
+        private GameObject SpawnProjectile(Vector3 velocity)
+        {
             if (ProjectilePool.Instance != null)
+                return ProjectilePool.Instance.CreateProjectile(firePoint.position, velocity);
+
+            return Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+        }
+
+        private void SetupProjectile(GameObject projObj, Vector3 velocity)
+        {
+            var projectileScript = projObj.GetComponent<Projectile>();
+            if (projectileScript != null)
             {
-                var projObj = ProjectilePool.Instance.CreateProjectile(firePoint.position, shootVelocity);
-                var projectileScript = projObj.GetComponent<Projectile>();
-                if (projectileScript != null)
-                {
-                    projectileScript.SetDirection(shootVelocity);
-                    projectileScript.SetSpeedMultiplier(_projectileSpeed); 
-                }
-            }
-            else
-            {
-                GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
-                var projectileScript = proj.GetComponent<Projectile>();
-                if (projectileScript != null)
-                {
-                    projectileScript.SetDirection(shootVelocity);
-                    projectileScript.SetSpeedMultiplier(_projectileSpeed); 
-                }
+                projectileScript.SetDirection(velocity);
+                projectileScript.SetSpeedMultiplier(_projectileSpeed);
             }
         }
 

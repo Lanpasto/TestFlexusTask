@@ -96,11 +96,9 @@ namespace Mics
         
             if (Physics.Raycast(ray, out RaycastHit hit, interactRange))
             {
-                Debug.Log("Hit: " + hit.collider.name);
                 var cannon = hit.collider.GetComponent<CannonSetup>();
                 if (cannon != null)
                 {
-                    Debug.Log("Cannon found via Raycast");
                     EnterCannon(cannon);
                     return;
                 }
@@ -116,8 +114,6 @@ namespace Mics
                     return;
                 }
             }
-        
-            Debug.Log("No cannon found nearby");
         }
 
         private void EnterCannon(CannonSetup cannon)
@@ -144,18 +140,6 @@ namespace Mics
         
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-        }
-    
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, interactRange);
-        
-            if (_cam != null)
-            {
-                Gizmos.color = Color.red;
-                Gizmos.DrawRay(_cam.transform.position, _cam.transform.forward * interactRange);
-            }
         }
     }
 }

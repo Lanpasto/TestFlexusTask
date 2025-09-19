@@ -6,13 +6,14 @@ namespace Pool
     public abstract class BasePool<T> : MonoBehaviour where T : BasePool<T>
     {
         [Header("Base Pool Settings")] public int poolSize = 20;
-        [SerializeField] protected  Transform poolParent;
+        [SerializeField] protected Transform poolParent;
 
         protected Queue<GameObject> _pool = new Queue<GameObject>();
         protected HashSet<GameObject> _activeObjects = new HashSet<GameObject>();
         protected GameObject _prefab;
 
         public static T Instance { get; protected set; }
+
         public void ReturnObject(GameObject obj)
         {
             if (obj == null || !_activeObjects.Contains(obj))
@@ -20,8 +21,6 @@ namespace Pool
 
             _activeObjects.Remove(obj);
             obj.SetActive(false);
-
-            OnObjectReturned(obj);
 
             obj.transform.position = Vector3.zero;
             obj.transform.rotation = Quaternion.identity;
@@ -46,16 +45,12 @@ namespace Pool
 
         protected virtual void InitializePool()
         {
+            _prefab = GetPrefab();
             if (_prefab == null)
             {
-                _prefab = GetPrefab();
-                if (_prefab == null)
-                {
-                    Debug.LogError($"{GetType().Name}: Префаб не встановлений!");
-                    return;
-                }
+                return;
             }
-
+            
             CreatePoolContainer();
 
             for (int i = 0; i < poolSize; i++)
@@ -64,8 +59,6 @@ namespace Pool
                 obj.SetActive(false);
                 _pool.Enqueue(obj);
             }
-
-            Debug.Log($"{GetType().Name}: Створено пул з {poolSize} об'єктів");
         }
 
         protected void CreatePoolContainer()
@@ -77,47 +70,34 @@ namespace Pool
                 poolParent = container.transform;
             }
         }
- protected GameObject GetObject()
-        {
-            GameObject obj;
 
-            if (_pool.Count > 0)
-            {
-                obj = _pool.Dequeue();
-            }
-            else
-            {
-                obj = CreatePoolObject();
-                Debug.Log($"{GetType().Name}: Пул розширено");
-            }
+        protected GameObject GetObject()
+        {
+            GameObject obj = _pool.Count > 0 ? _pool.Dequeue() : CreatePoolObject();
 
             obj.SetActive(true);
             _activeObjects.Add(obj);
 
             OnObjectTaken(obj);
+
             return obj;
         }
+
         private GameObject CreatePoolObject()
         {
             return Instantiate(_prefab, poolParent);
         }
-
-       
-
+        
         protected abstract GameObject GetPrefab();
 
         protected virtual void OnObjectTaken(GameObject obj)
         {
         }
- protected virtual void OnDestroy()
+
+        protected virtual void OnDestroy()
         {
             if (Instance == this)
                 Instance = null;
         }
-        private void OnObjectReturned(GameObject obj)
-        {
-        }
-
-       
     }
 }

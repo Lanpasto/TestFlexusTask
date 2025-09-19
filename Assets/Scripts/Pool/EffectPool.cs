@@ -102,7 +102,7 @@ namespace Pool
             ReturnEffect(effect, prefab);
         }
 
-        public void ReturnEffect(GameObject effect, GameObject prefab)
+        private void ReturnEffect(GameObject effect, GameObject prefab)
         {
             if (effect == null || !_activeObjects.Contains(effect))
                 return;
@@ -111,7 +111,6 @@ namespace Pool
             _activePrefabMap.Remove(effect);
             effect.SetActive(false);
 
-            // Скидаємо Particle Systems
             ParticleSystem[] particles = effect.GetComponentsInChildren<ParticleSystem>();
             foreach (var ps in particles)
             {

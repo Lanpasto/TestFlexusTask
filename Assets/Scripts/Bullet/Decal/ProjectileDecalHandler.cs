@@ -20,7 +20,7 @@ namespace Bullet.Decal
         [SerializeField] private float decalSize = 0.5f;
         [SerializeField] private LayerMask decalLayers = -1;
 
-        void Start()
+        private void Start()
         {
             if (decalCamera)
             {
@@ -48,12 +48,6 @@ namespace Bullet.Decal
 
         public void DrawDecal(Vector3 worldPos, Vector3 normal)
         {
-            if (!decalCamera || !backgroundRT || !finalRT || !decalBlendMaterial || !bulletHoleTexture)
-            {
-                Debug.LogWarning("DecalHandler: Missing components!");
-                return;
-            }
-
             CaptureBackground(worldPos, normal);
 
             BlendDecalWithBackground();
@@ -104,9 +98,9 @@ namespace Bullet.Decal
             decalMat.SetColor(Color1, new Color(0, 0, 0, 1));
             decalMat.SetFloat(Alpha, 0.8f);
 
-            Renderer renderer = decalQuad.GetComponent<Renderer>();
-            renderer.material = decalMat;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Renderer component = decalQuad.GetComponent<Renderer>();
+            component.material = decalMat;
+            component.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
             DestroyImmediate(decalQuad.GetComponent<Collider>());
 
