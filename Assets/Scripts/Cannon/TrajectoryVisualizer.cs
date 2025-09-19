@@ -72,10 +72,12 @@ namespace Cannon
                 _line.enabled = false;
         }
 
-        private Vector3[] CalculateTrajectory(Vector3 pos, Vector3 vel)
+        private Vector3[] CalculateTrajectory(Vector3 startPos, Vector3 startVel)
         {
             var points = new System.Collections.Generic.List<Vector3>();
             bool hasRicocheted = false;
+            Vector3 pos = startPos;
+            Vector3 vel = startVel;
 
             LayerMask finalMask = obstacleLayerMask & ~ignoreLayerMask;
 
@@ -83,20 +85,15 @@ namespace Cannon
             {
                 points.Add(pos);
 
-                vel += Physics.gravity * trajectoryTimeStep;
-                Vector3 nextPos = pos + vel * trajectoryTimeStep;
+                vel = ApplyGravity(vel);
+                Vector3 nextPos = GetNextPosition(pos, vel);
 
-                if (Physics.Linecast(pos, nextPos, out RaycastHit hit, finalMask))
+                if (CheckCollision(pos, nextPos, finalMask, out RaycastHit hit))
                 {
                     points.Add(hit.point);
 
-                    if (enableRicochet && !hasRicocheted && vel.magnitude > 2f)
-                    {
-                        vel = Vector3.Reflect(vel, hit.normal) * ricochetDamping;
-                        pos = hit.point + hit.normal * 0.01f;
-                        hasRicocheted = true;
+                    if (TryRicochet(ref vel, hit, ref pos, ref hasRicocheted))
                         continue;
-                    }
 
                     break;
                 }
@@ -107,6 +104,32 @@ namespace Cannon
             }
 
             return points.ToArray();
+        }
+
+        private Vector3 ApplyGravity(Vector3 velocity)
+        {
+            return velocity + Physics.gravity * trajectoryTimeStep;
+        }
+
+        private Vector3 GetNextPosition(Vector3 position, Vector3 velocity)
+        {
+            return position + velocity * trajectoryTimeStep;
+        }
+
+        private bool CheckCollision(Vector3 from, Vector3 to, LayerMask mask, out RaycastHit hit)
+        {
+            return Physics.Linecast(from, to, out hit, mask);
+        }
+
+        private bool TryRicochet(ref Vector3 velocity, RaycastHit hit, ref Vector3 position, ref bool hasRicocheted)
+        {
+            if (!enableRicochet || hasRicocheted || velocity.magnitude <= 2f)
+                return false;
+
+            velocity = Vector3.Reflect(velocity, hit.normal) * ricochetDamping;
+            position = hit.point + hit.normal * 0.01f;
+            hasRicocheted = true;
+            return true;
         }
 
         private bool PointsEqual(Vector3[] a, Vector3[] b)

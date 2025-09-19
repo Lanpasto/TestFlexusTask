@@ -74,9 +74,7 @@ namespace Pool
 
             Debug.Log($"EffectPool: Створено {_effectPools.Count} типів ефектів");
         }
-
         
-
         private IEnumerator ReturnEffectAfterTime(GameObject effect, GameObject prefab)
         {
             ParticleSystem[] particles = effect.GetComponentsInChildren<ParticleSystem>();
