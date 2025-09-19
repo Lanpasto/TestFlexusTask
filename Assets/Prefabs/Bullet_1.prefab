@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5898550067990084843}
   - component: {fileID: 6396995592431167137}
   m_Layer: 10
-  m_Name: Bullet 1
+  m_Name: Bullet_1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -45,8 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d5133aac2d143b99c40491842551f82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gravity: -9.81
-  impactEffectPrefab: {fileID: 397959545751715728, guid: 7565f6c0769934249bc22099ef2cacd9, type: 3}
+  impactEffectPrefab: {fileID: 397959545751715728, guid: 1cdc20f77c60af444bf9b3675407730d, type: 3}
   ricochetDamping: 0.7
   minRicochetSpeed: 2
 --- !u!114 &6396995592431167137

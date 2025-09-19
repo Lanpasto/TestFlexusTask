@@ -102,7 +102,7 @@ namespace Bullet.Decal
             component.material = decalMat;
             component.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            DestroyImmediate(decalQuad.GetComponent<Collider>());
+            Destroy(decalQuad.GetComponent<Collider>());
 
             DecalLifetime lifetime = decalQuad.AddComponent<DecalLifetime>();
             lifetime.lifetime = 30f;
